@@ -1,0 +1,1267 @@
+=== PAGE 1 ===
+1 of 15Plant Pathology, 2026; 75:e70191
+https://doi.org/10.1111/ppa.70191
+Plant Pathology
+ORIGINAL ARTICLE OPEN ACCESS
+Foundation Model- Assisted Segmentation Enables Robust 
+Field- Based Severity Estimation: A Case- Study of Coffee 
+Leaf Rust
+Mary Paz Romero-Benavides 1 |  Waldênia de Melo Moura2 |  Emerson M. Del Ponte1
+1Departamento de Fitopatologia, Universidade Federal de Viçosa, Viçosa, MG, Brazil | 2EPAMIG Sudeste, Viçosa, MG, Brazil
+Correspondence:  Emerson M. Del Ponte (delponte@ufv.br)
+Received:  5 March 2026 | Revised:  18 April 2026 | Accepted:  30 April 2026
+Keywords: Coffea arabica  | computer vision | Hemileia vastatrix  | phytopathometry
+ABSTRACT
+Accurate estimation of coffee leaf rust ( Hemileia vastatrix ) severity remains challenging due to symptom heterogeneity, illu -
+mination variability and observer subjectivity, particularly under field conditions. We developed a segmentation pipeline com -
+bining zero-  shot foundational models (SAM3) and fine-  tuned deep learning (SAM2) for estimation of percentage severity and 
+compared them with three other segmentation approaches: DeepLabV3+ (convolutional neural network model), ImageJ (colour 
+thresholding) and the pliman R package (palette-  based). A total of 1285 images were collected across several field plots, and 606 
+pixel- level rust lesion masks were curated for model fine-  tuning and independent evaluation. A two-  stage detection–segmenta -
+tion workflow integrating YOLOv8 and SAM2 enabled robust leaf extraction from complex branch-  level images, with detection 
+performance consistently exceeding 0.98 across metrics. For lesion segmentation, at the pixel level, the zero-  shot foundation 
+model SAM3 achieved the highest disease segmentation performance (Dice ≈0.91; IoU ≈0.83), with balanced precision ( ≈0.93) 
+and recall ( ≈0.94). DeepLabV3+ also performed well (Dice ≈0.86; IoU ≈0.75), whereas classical threshold-  based approaches 
+showed high recall but substantially lower precision, indicating frequent false positives and producing a systematic positive bias. 
+SAM2 exhibited more conservative performance, yielding higher precision but reduced recall relative to SAM3. At the leaf level, 
+the highest agreement between predicted and reference severity estimates was found for SAM3, followed by DeepLabV3+ and 
+SAM2, while classical methods overestimated diseased area. Overall, SAM3 led to a reliable, scalable and consistent severity 
+estimation under real- world field conditions.
+1   |   Introduction
+Plant disease monitoring is closely linked to the discipline of 
+phytopathometry, an interdisciplinary field that bridges plant 
+pathology with measurement science and increasingly inte -
+grates imaging, sensing technologies, psychophysics and sta -
+tistics (Bock, Pethybridge, et al.  2022). Phytopathometry plays 
+a central role in guiding disease management decisions by en -
+abling accurate quantification of epidemiologically relevant 
+measures such as disease incidence and severity; the latter re -
+flects the proportion of host tissue affected and can be measured 
+using ordinal, ratio, interval, count or nominal scales, whereas 
+the former represents the proportion of diseased units within a 
+population; because severity usually better captures disease in -
+tensity, it is particularly important for epidemic modelling, host 
+resistance screening and evaluation of management practices 
+including chemical or biological control (Del Ponte et al. 2024).
+Accurate severity estimation is challenging because visual 
+assessment is inherently subjective, as human raters vary in 
+perception, experience, attention and fatigue, leading to mea -
+surement error and bias (Bock et  al.  2016; Bock, Chiang, and 
+This is an open access article under the terms of the Creative Commons Attribution  License, which permits use, distribution and reproduction in any medium, 
+provided the original work is properly cited.
+© 2026 The Author(s). Plant Pathology  published by John Wiley & Sons Ltd on behalf of British Society for Plant Pathology.
+
+=== PAGE 2 ===
+2 of 15 Plant Pathology, 2026
+Del Ponte 2022). These challenges are amplified under field con-
+ditions, where environmental variability, symptom heterogene -
+ity and background complexity affect visual perception (Bock 
+et al. 2016). Despite these limitations, visual assessment remains 
+the most widely used approach in field-  based estimates of plant 
+disease severity because it is practical, adaptable and relatively 
+accurate when trained human raters are used (Bock, Chiang, 
+and Del Ponte 2022). To improve or maintain accuracy and con-
+sistency of the severity estimates, training sessions and standard 
+area diagrams (SADs), also known as diagrammatic scales, have 
+been suggested, as the latter provide visual references that aid 
+raters in approximating true severity values and generally im -
+prove accuracy of the estimates (Del Ponte et al. 2017; Del Ponte 
+et al. 2022).
+Advances in digital imaging have transformed plant disease 
+assessment by enabling permanent visual records and objec -
+tive quantification of symptoms. For example, red green blue 
+(RGB) imaging allows diseased tissue to be segmented from 
+healthy tissue, providing reproducible measurements of se -
+verity (Bock et  al.  2020). Early image-  based methods relied 
+on thresholding, colour segmentation or handcrafted feature 
+extraction (Lamari  2002; Lindow and Webb  1983; Pethybridge 
+and Nelson  2015; Tucker and Chakraborty  1997). Although 
+simple to implement, these approaches are sensitive to illumi -
+nation differences, background complexity and symptom vari -
+ability, limiting their robustness especially for images acquired 
+in outdoor conditions (Bock et al.  2020; Del Ponte et al.  2024; 
+Olivoto et al.  2022).
+Deep- learning approaches have expanded the capabilities of 
+image- based disease quantification. Among these, convolu -
+tional neural networks (CNNs) can automatically learn com -
+plex image features and have achieved excellent performance in 
+plant disease detection and classification tasks (Barbedo  2019; 
+Yang et  al.  2024). Applications of CNNs have also demon -
+strated promising results for disease recognition as well as se -
+verity estimation (Tassis et  al.  2021). CNN architectures such 
+as DeepLabV3+ (Chen et  al.  2018) have been widely used for 
+semantic segmentation and have performed well in leaf disease 
+detection (Li et  al.  2025). However, CNN-  based systems typi -
+cally require large, annotated datasets, which remain scarce for 
+quantitative severity estimation under field conditions (Barbedo 
+et al. 2018; Gonçalves et al. 2021).
+Large image repositories have substantially advanced plant 
+disease classification and object detection research. Several an -
+notated datasets have been published to support image-  based 
+detection and recognition tasks (Barbedo et  al.  2018), and 
+large- scale image collections such as PlantVillage (Hughes and 
+Salathé 2016) and Digipathos (Barbedo et al.  2018) have facili -
+tated benchmarking for disease classification under controlled 
+and semi-  field conditions. More recently, LeafNet introduced 
+a large image repository with detection-  oriented annotations 
+(Nguyen Quoc et  al.  2026). However, most publicly available 
+datasets focus on image-  level labels or bounding-  box annota -
+tions, which are insufficient for precise quantification of lesion 
+area. Estimation of quantitative percent severity, a ratio mea -
+sure, at the target organ level requires pixel-  level segmentation 
+masks that delineate diseased and healthy tissue after organ 
+detection and extraction from simple or complex backgrounds 
+to calculate the total organ area (Del Ponte et al.  2024). Image 
+resolution also influences disease quantification, and although 
+high- resolution images improve lesion delineation, they increase 
+computational cost (Barbedo 2016). Studies have shown that re -
+ducing resolution can speed up processing time with minimal 
+accuracy loss, an important consideration for field-  deployable 
+tools (Olivoto  2022). These trade-  offs highlight the need for 
+efficient segmentation methods capable of operating under re -
+alistic field constraints. To overcome variability in the field, an 
+apparatus for standardized image acquisition has been proposed 
+(Zenkl et al. 2025).
+Recent developments in computer vision have introduced foun -
+dation models capable of generalizing across diverse visual 
+tasks. Particularly, foundation models for image segmentation 
+have demonstrated strong performance in medical imaging 
+and related domains (Isensee et al.  2024; Litjens et al.  2017; Ma 
+et  al. 2024). The segment anything model (SAM) represents a 
+paradigm shift in image segmentation by enabling prompt- 
+based segmentation without extensive task-  specific training 
+(Ravi et al.  2024). Although SAM performs well in general seg -
+mentation, its performance in plant disease applications may be 
+limited without fine- tuning, as demonstrated by enhanced vari -
+ants such as EMSAM (enhanced multiscale segment anything 
+model) (Li et  al.  2025). These studies suggest that combining 
+foundation models with domain-  specific adaptation may im -
+prove lesion segmentation accuracy. However, the potential of 
+foundation segmentation models for estimation of quantitative 
+disease severity under heterogeneous field conditions remains 
+largely unexplored.
+Coffee leaf rust (CLR), caused by Hemileia vastatrix , remains 
+one of the most economically important diseases of coffee world-
+wide, affecting yield, quality and farm income (Ehrenbergerová 
+et al. 2018; Haddad et al. 2009). Accurate field- based severity es-
+timation is essential for epidemic monitoring, resistance breed -
+ing and management decision- making (Belan et al.  2021; Berny 
+Mier y Teran et  al.  2025; Moura et  al.  2025; Sera et  al.  2022). 
+Reliable disease assessment is particularly important in family- 
+based coffee production systems common in Brazil, where ac -
+cess to trained raters, technical infrastructure and laboratory 
+resources is limited (Food and Agriculture Organization of the 
+United Nations [FAO]  2014; Instituto Brasileiro de Geografia 
+e Estatística [IBGE]  2017). Therefore, sampling methodologies 
+must balance accuracy with feasibility. For example, Caixeta 
+et  al.  (2024) proposed incidence sampling based on 20 plants 
+per plot, whereas Belan et al. ( 2021) suggested severity assess -
+ment using leaves collected from four plagiotropic branches. 
+Such approaches reflect ongoing efforts to standardize field- 
+based disease assessment under real-  world conditions (Romero- 
+Benavides et al. 2026).
+Computer vision encompasses a range of tasks that vary ac -
+cording to the level of information extracted from an image 
+(Szeliski  2022). According to the author, at the simplest level, 
+image classification assigns a single label to an entire image 
+(e.g., diseased vs. healthy), without providing information 
+about object location. This can be extended to classification 
+with localization, where the model predicts both the class 
+and the approximate position of an object using a bound -
+ing box. When multiple objects are present, object detection 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 3 ===
+3 of 15Plant Pathology, 2026
+methods identify and localize each instance, generating mul -
+tiple bounding boxes along with their respective class labels. 
+For more detailed analysis, segmentation approaches operate 
+at the pixel level. In semantic segmentation, each pixel is as -
+signed to a class (e.g., diseased vs. healthy tissue), without 
+distinguishing between individual instances. In contrast, in -
+stance segmentation differentiates between separate objects 
+of the same class, enabling the identification and analysis of 
+individual elements such as multiple leaves or lesions within 
+the same image.
+For CLR, several SADs have been proposed to support visual 
+severity estimation, differing in the number of reference im -
+ages, severity resolution, colour patterns and graphical realism 
+(Capucho et al. 2011; Cunha et al.  2009 ; Figueiredo et al.  2022 ; 
+Kushalappa and Chaves  1980). The most recently published 
+SAD (Figueiredo et  al.  2022) introduced a 21-  diagram scale 
+composed of seven ordinal scores represented by three images 
+each, building upon principles previously adopted for Coffea 
+canephora  (Belan et al.  2020). Although these tools generally 
+improve accuracy, particularly under controlled conditions, 
+field use indicates that further refinements and integration 
+with digital technologies may enhance precision, consistency 
+and operational efficiency (Romero-  Benavides et al.  2026).
+Despite the growing number of CLR image collections with 
+text labelling annotations (Jepkoech et al.  2021) or bounding 
+box annotations (Fragoso et  al.  2025), peer-  reviewed data -
+sets providing pathologist-  validated pixel-  level lesion an -
+notations under field conditions remain extremely limited. 
+Consequently, the absence of rigorously curated segmentation 
+datasets continues to constrain the development and valida -
+tion of deep-  learning approaches for robust disease severity 
+assessment.
+In this study, we evaluated computer vision models within 
+a percent severity estimation framework at the target organ 
+level, using CLR as the case study, emphasizing biological 
+interpretability, annotation efficiency and field relevance. 
+Similar to lesion quantification in medical imaging, estima -
+tion of rust severity requires precise delineation of diseased 
+tissue relative to total organ area, making segmentation-  based 
+approaches particularly suitable. The main objective of this 
+study was to evaluate the foundation model-  assisted segmen -
+tation for quantitative estimation of CLR severity under het -
+erogeneous field conditions. We compared foundation models 
+with a state-  of- the- art supervised deep learning approach, as 
+well as with classical RGB image analysis methods, and as -
+sessed agreement with gold-  standard annotations at the leaf 
+level. By integrating advances in computer vision with princi -
+ples of plant disease measurement, this work aims to provide 
+a basis for further improving practical, scalable and biologi -
+cally meaningful severity estimation tools for coffee disease 
+management.
+2   |   Materials and Methods
+2.1   |   Image Acquisition and Datasets
+The study was conducted using three datasets of coffee leaf 
+images, CLR 1 is a historical collection provided by EPAMIG 
+Sudeste (C. arabica  and C. canephora). CLR 2 was collected in 
+the municipalities of Araponga and Oratórios in Minas Gerais 
+(C. arabica) and CLR 3 was collected in Oratórios ( C. arabica) 
+(Romero- Benavides et al. 2026). The images represent naturally 
+infected coffee leaves exhibiting a range of CLR severities com -
+monly observed during routine field assessments.
+All selected leaves originated from coffee plants older than 
+1 year, which are recognized as susceptible to CLR. The three 
+distinct image datasets used were each obtained using different 
+acquisition protocols according to the specific objectives and 
+scope of the data collection. These datasets differed in imaging 
+devices, lighting conditions, background complexity and image 
+acquisition scale (leaf-  or branch- level). A summary of informa -
+tion on the datasets is provided in Table 1.
+2.2   |   Instance Segmentation Strategy for Data 
+Collection
+This study focuses on severity estimation at the leaf level, which 
+requires isolating individual leaves prior to lesion quantification. 
+Among the available datasets, the CLR 3 dataset, composed of 
+branch- level images acquired under natural lighting and com -
+plex background conditions, was selected as the starting point 
+for model development. This dataset represents the most chal -
+lenging acquisition scenario and closely reflects real- world field 
+assessment conditions.
+Prioritizing the most complex dataset during model training was 
+expected to improve robustness and generalization to images ac-
+quired under simpler conditions, such as leaf-  level images with 
+uniform backgrounds. Instance segmentation was therefore ad -
+opted as a core methodological component, enabling the separa-
+tion of individual leaf instances from background elements and 
+overlapping plant structures.
+TABLE 1     |    Summary characteristics of the three coffee leaf rust (CLR) image datasets used in this study.
+Dataset No. of images Organ Lighting Background Municipality a
+CLR 1 624 Leaf Natural Black Araponga, Leopoldina, Oratórios and Ervália
+CLR 2 283 Leaf Studio Black Oratórios and Araponga
+CLR 3 378 Branch Natural Complex Araponga
+Total 1285
+aAraponga (lat.: −20.645° long.: −42.515°), Oratórios (lat.: −20.410°, long.: −42.821°), Leopoldina (lat.: −21.478°, long.: −42.726°), and Ervália (lat.: −20.767°, long.: 
+−42.655°), Minas Gerais, Brazil.
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 4 ===
+4 of 15
+ Plant Pathology, 2026
+To obtain reliable quantitative estimates of CLR severity from 
+image data, accurate delineation of both total leaf area and dis -
+eased tissue is required (Del Ponte et  al.  2024). Consequently, 
+the selection of an appropriate instance segmentation strategy 
+is a critical step for generating consistent and biologically mean-
+ingful input data for downstream severity estimation and sam -
+ple size analyses. To address these challenges, a model-  assisted 
+annotation and instance segmentation pipeline was developed 
+to enable precise extraction of individual coffee leaves from 
+complex background (field) images while minimizing manual 
+labeling effort. An overview of the proposed workflow is shown 
+in Figure 1.
+2.3   |   Model- Assisted Annotation and Training 
+Pipeline
+The workflow began with a collection of unlabelled field images 
+of coffee leaves, which served as the foundation for model devel-
+opment. To automate the initial labelling process, the Grounded 
+Segment Anything Model (Grounded- SAM; Ren et al. 2024) was 
+employed through the Autodistill framework. This approach 
+integrates object detection and segmentation capabilities, al -
+lowing objects to be identified and annotated using natural lan -
+guage prompts. An ontology was defined as follows:
+CaptionOntology({“leaf”: “coffee leaf”}).
+Using this definition, the model was instructed to detect and 
+localize coffee leaves within each image. Grounded-  SAM au -
+tomatically generated bounding-  boxes around detected leaf in -
+stances, exporting the annotations in a format compatible with 
+the YOLOv8 object detection framework. Bounding boxes were 
+stored using the [xmin, ymin, xmax, ymax] coordinate format.
+The automatically generated annotations were subsequently 
+subjected to visual inspection and correction using the Roboflow 
+annotation platform ( https:// robof low. com), ensuring accurate 
+leaf localization and removing spurious detections. This quality 
+assurance step was applied consistently throughout the pipeline. 
+The curated dataset was then used to train a YOLOv8 object de -
+tection model for 200 epochs, resulting in a refined detector ca -
+pable of accurately localizing coffee leaves in previously unseen 
+field images. The trained YOLOv8 model produced bounding 
+FIGURE 1     |    Leaf extraction workflow for instance segmentation under field conditions to enable precise extraction of individual coffee leaves 
+from complex background (field) images. Unlabelled branch- level images were first annotated using Grounded-  SAM via Autodistill to generate 
+bounding boxes, which were visually curated in Roboflow. The curated annotations were used to train a YOLOv8 detection model. Predicted bound -
+ing boxes were then used as spatial prompts for SAM-  based segmentation, generating leaf masks that were visually reviewed and corrected. The 
+bottom row illustrates representative examples from each stage of the pipeline.
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 5 ===
+5 of 15
+Plant Pathology, 2026
+box predictions that were later used as spatial prompts for seg -
+mentation during mask generation.
+2.4   |   Leaf Extraction From Complex Field Images
+Following object detection, individual leaf instances were ex -
+tracted using a two-  step approach combining the YOLOv8 de -
+tector and the Segment Anything Model 2 (SAM2). First, the 
+trained YOLOv8 model was applied to localize coffee leaves 
+within each image, producing bounding box coordinates for 
+each detected leaf. These bounding boxes were then used as 
+input prompts for SAM2 to generate precise segmentation masks 
+corresponding to individual leaf surfaces.
+The segmented regions were subsequently cropped to isolate 
+regions of interest (ROIs) corresponding to individual leaves. 
+Within each ROI, the SAM2-  generated mask was applied to 
+remove background pixels, preserving only the leaf area. The 
+resulting masked images were exported as individual cutouts 
+to a designated output directory, ensuring high-  quality, tightly 
+cropped samples suitable for subsequent analyses that included 
+rust lesion segmentation and severity quantification.
+All predicted masks were visually revisited to ensure segmen -
+tation accuracy and consistency across samples. This detection- 
+followed- by- segmentation strategy enabled precise extraction 
+of leaf surfaces from complex field images, minimizing back -
+ground interference and improving the reliability of down -
+stream severity estimations.
+2.5   |   Annotation of CLR Lesions
+To support pixel- level severity estimation and quantitative model 
+evaluation, three annotated image datasets were generated, 
+each serving a distinct role within the segmentation and valida -
+tion framework of this study. Together, these datasets enabled 
+(i) model fine-  tuning, (ii) scalable annotation through model- 
+assisted labelling and (iii) independent performance evaluation.
+2.6   |   Manually Annotated Dataset for SAM2 
+Fine- Tuning (SAM_CLR)
+An initial dataset of 100 coffee leaf images was manually anno -
+tated at the pixel level to delineate CLR lesions. The dataset was 
+created in order to fine-  tune SAM2, following principles out -
+lined in MEDSAM (Ma et al.  2024) and guidelines proposed by 
+Bonnet (2024), with the objective of establishing a robust com -
+puter vision pipeline capable of estimating disease severity from 
+medium-  to low-  resolution field images characterized by high 
+visual variability. Annotations were performed to enable binary 
+segmentation, distinguishing diseased tissue from healthy leaf 
+area. All image–mask pairs were formatted using the COCO 
+annotation standard and resized to a resolution of 1024 × 1024 
+pixels prior to training. The dataset was randomly divided into 
+training and validation subsets using a 90:10 split.
+A fine-  tuning procedure was implemented using Segment 
+Anything Model 2 (SAM2) as the base architecture (Ravi 
+et al.  2024). A pretrained SAM2 base model (vit_b) was initial -
+ized with pretrained weights, and the image encoder was frozen 
+to preserve learned feature representations. A custom segmen -
+tation head was added to perform pixel-  wise classification, pro -
+ducing two output classes: background (0) and diseased area (1). 
+Model training was conducted for 20 epochs with a batch size 
+of 2. Validation loss was computed after each epoch to monitor 
+convergence and performance stability. The segmentation head 
+weights were saved after each training epoch for subsequent 
+inference and potential additional fine-  tuning. The resulting 
+model, hereafter referred to as SAM_CLR, was based on the 
+SAM2 architecture with a Hiera backbone, configured using the 
+sam2.1_hiera_t.yaml  specification.
+During inference, images were processed using the SAM2 image 
+predictor, which accepts RGB inputs and outputs a binary mask 
+corresponding to rust-  affected regions. Model weights were 
+loaded from the corresponding checkpoint ( severity_rust.pt ), 
+and inference was performed on a Compute Unified Device 
+Architecture (CUDA)-  enabled graphics processing unit (GPU). 
+An overview of the disease segmentation and severity validation 
+pipeline is shown in Figure  2.
+2.7   |   Model- Assisted Annotation Dataset 
+for DeepLabV3+ Training (DL506)
+To expand the annotated dataset while minimizing manual la -
+belling effort, the SAM_CLR model was used to pre-  annotate 
+additional images through model-  assisted inference. A set 
+of 406 previously unlabelled leaf images was processed using 
+SAM_CLR to generate preliminary rust lesion masks. These au -
+tomatically generated annotations were then visually inspected, 
+corrected and refined to ensure accurate lesion delineation.
+The corrected annotations were combined with the original 
+100 manually annotated images, resulting in a dataset of 506 
+annotated images. This expanded dataset was used for training 
+and evaluation of a DeepLabV3+ semantic segmentation model, 
+enabling comparative assessment between architectures trained 
+under different annotation strategies. This human-  in- the- 
+loop approach allowed for scalable annotation while preserv -
+ing annotation quality, leveraging the strengths of fine-  tuned 
+foundation models to accelerate dataset construction under 
+field- relevant conditions.
+2.8   |   Independent Hand- Annotated Dataset 
+for Model Evaluation
+An additional dataset of 100 coffee leaf images with CLR and ne-
+crotic tissue identified was independently annotated at the pixel 
+level to support objective model evaluation. These images were 
+not used during training or pre- annotation stages and served ex-
+clusively as a reference dataset for calculating segmentation per-
+formance metrics and Lin's concordance correlation coefficient 
+(LCCC) between predicted and reference severity estimates (Del 
+Ponte et al. 2024; Madden et al. 2007). By separating training, ex-
+pansion and evaluation datasets, we ensured that model perfor -
+mance assessments were conducted using independent ground 
+truth annotations, reducing the risk of bias and overestimation 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 6 ===
+6 of 15
+ Plant Pathology, 2026
+of segmentation accuracy. This dataset has also been previously 
+used in another study where visual assessments were made by 
+human raters, and the results of that study are considered here 
+for comparison purposes (Romero-  Benavides et al. 2026).
+2.9   |   Use of Computer Vision for Quantification 
+of Disease Severity
+To quantitatively estimate CLR severity from digital images, it is 
+necessary to accurately distinguish diseased tissue from healthy 
+leaf area at the pixel level. In this section, different computer 
+vision- based and image analysis approaches were evaluated for 
+their ability to segment rust lesions and produce reliable and 
+accurate severity estimates. The comparison aimed to assess 
+whether modern deep learning and foundation model- based ap-
+proaches improve severity estimation relative to classical image 
+processing methods. All approaches were evaluated using the 
+same set of 100 independently hand-  annotated images, which 
+served as reference data for severity estimation and perfor -
+mance comparison.
+2.10   |   Lesion Segmentation Approaches
+Five approaches representing different levels of automation and 
+methodological complexity were compared for rust severity seg -
+mentation: (i) threshold-  based segmentation using ImageJ, (ii) 
+RGB palette- based model- prediction using pliman (Figure  S1), 
+(iii) a fully supervised deep learning model (DeepLabV3+), (iv) 
+a fine- tuned foundation model (SAM2) and (v) a zero- shot foun-
+dation model (SAM3). These approaches span classical image 
+processing, domain-  specific phytopathometry tools, supervised 
+semantic segmentation and large-  scale pretrained foundation 
+models. This diversity enables assessment of how increasing 
+model complexity and reliance on learned representations influ-
+ence segmentation accuracy and severity estimation. A structured 
+comparison of the evaluated methods, including implementation 
+characteristics and key references, is provided in Table 2.
+2.11   |   Performance Metrics and Severity 
+Agreement Analysis
+Following the segmentation step, total leaf area and diseased area 
+were quantified to estimate CLR severity (Figure  3). For each 
+image, the segmented leaf mask was used to identify pixels corre-
+sponding to the leaf surface, while the disease segmentation mask 
+was used to identify pixels corresponding to rust lesions. Prior to 
+pixel quantification, all images and their corresponding segmen-
+tation masks were resized to a fixed spatial resolution to ensure 
+dimensional consistency between inputs and outputs. Model pre-
+dictions were converted into single- channel binary masks using a 
+class- wise thresholding operation, where pixels were classified as 
+either diseased tissue or background. Leaf masks were similarly 
+binarized to isolate the leaf region of interest.
+Pixel counts were then computed directly from the binary masks, 
+with total leaf area defined as the number of pixels belonging to 
+the leaf mask and diseased area defined as the number of pixels 
+classified as rust lesions within the leaf region. The total number 
+of pixels corresponding to the leaf area was computed from the 
+leaf mask, and the number of pixels corresponding to diseased 
+tissue was computed from the rust lesion mask. Disease severity 
+FIGURE 2     |    Coffee leaf rust (CLR) segmentation and severity estimation workflow. Pixel- level lesion annotations were created and curated in 
+Roboflow and used to fine- tune the SAM2 model for rust lesion segmentation. Predicted masks were generated and visually reviewed before calculat -
+ing CLR severity as the proportion of diseased pixels relative to total leaf area. Final outputs included per- leaf severity values and validation against 
+field observations. Representative examples of input images and corresponding binary lesion masks are shown in the bottom panel.
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 7 ===
+7 of 15
+Plant Pathology, 2026
+(S) was then calculated as the ratio between the diseased area 
+and the total leaf area, expressed as a percentage:
+This pixel- based S metric provides a quantitative measure of dis-
+ease intensity, enabling standardized comparison of CLR across 
+samples, raters and experimental conditions.
+2.12   |   Segmentation Performance Metrics at 
+the Pixel Level
+To comprehensively assess segmentation performance, five com-
+plementary metrics were calculated for each image by compar -
+ing predicted masks against the corresponding hand-  annotated 
+reference masks. The metrics were calculated as follows: where 
+TP denotes true positives, FP is false positives, FN is false nega -
+tives and TN is true negatives:
+Intersection over Union (IoU):
+This metric measures the spatial overlap between predicted and 
+reference rust regions.
+Dice coefficient:
+The Dice coefficient is equivalent to the F1 score for segmen -
+tation and emphasizes sensitivity to overlap between predicted 
+and reference regions.
+Pixel accuracy (%):
+Pixel accuracy represents the proportion of correctly classified 
+pixels, including both diseased tissue and background.
+Precision:
+Precision quantifies the proportion of pixels predicted as dis -
+eased that truly correspond to rust lesions.
+Recall (Sensitivity):
+Recall measures the ability of the model to detect all true dis -
+eased pixels.
+For each metric, mean values were computed to summarize 
+overall model performance, and metric distributions were an -
+alysed to assess variability and potential systematic bias. A 
+S (% )= Diseased area
+Leaf area × 100
+IoU = TP
+TP + FP + FN
+Dice= 2TP
+2TP + FP + FN
+Accuracy= TP + TN
+TP + TN + FP + FN × 100
+Precision= TP
+TP + FP
+Recall= TP
+TP + FN
+TABLE 2     |    Disease segmentation approaches evaluated for coffee leaf rust severity estimation in this study.
+Method Approach Supervision level Training data used Key characteristics References
+ImageJ Threshold- based 
+image processing
+Manual/semi- automated None Lab colour space thresholding; 
+morphological filtering; user adjustment
+Schneider 
+et al. (2012)
+pliman Palette- based pixel 
+classification of background 
+and lesion using sequential 
+logistic regression
+Semi- automated None User- defined colour palettes for diseased 
+(Figure S1), healthy and background tissue
+Olivoto et al. (2022), 
+Olivoto et al. (2022), 
+R Core Team (2025)
+DeepLabV3+ Convolutional semantic 
+segmentation
+Fully supervised DL506 Encoder–decoder architecture; multiscale 
+contextual feature extraction
+Chen et al. (2018)
+SAM2 (fine- tuned) Foundation model 
+(Hiera backbone)
+Fine- tuned SAMCRL Pretrained segmentation backbone 
+adapted to rust detection
+Ma et al. (2024), 
+Ren et al. (2024)
+SAM3 Foundation model Zero- shot Text prompt: 
+‘yellow spot’
+Large- scale pretrained segmentation 
+model; no domain- specific training
+Carion et al. (2025)
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 8 ===
+8 of 15
+ Plant Pathology, 2026
+comparative table was generated to facilitate direct quantitative 
+comparison among segmentation approaches.
+2.13   |   Agreement Analysis at the Leaf Level
+To evaluate the agreement between estimated severity values of 
+CLR and the reference (gold standard) annotations, LCCC was 
+calculated (Lin 1989). LCCC quantifies agreement by simultane-
+ously measuring precision (correlation) and accuracy (closeness 
+to the 45° line of perfect concordance), thus overcoming limita -
+tions of correlation coefficients that assess association but not 
+agreement. For two variables, X (gold standard severity) and Y  
+(estimated severity), LCCC is defined as
+where /u1D70C is the Pearson correlation coefficient between X and Y , 
+/u1D70E2
+X and /u1D70E2
+Y  are the variances, /u1D707X and /u1D707Y  are the means of the two 
+variables. LCCC can also be expressed as
+where /u1D70C represents precision (Pearson correlation) and Cb is a 
+bias correction factor that measures deviation from the 45° line 
+of perfect agreement. The bias correction factor is given by
+Values of LCCC range from −1 to 1, with 1 indicating perfect 
+concordance.
+Agreement analyses were performed using the epi.ccc() func -
+tion from the epiR package in R (Stevenson and Sergeant  2026). 
+Confidence intervals (95%) were calculated using Fisher's z- 
+transformation. For each method and each rater condition, se -
+verity estimates were compared against the gold standard values 
+derived from independent pixel- level annotations.
+In addition to LCCC, linear regression analyses were performed 
+to estimate the coefficient of determination ( R2) and residual 
+standard error (RSE), providing complementary information on 
+variance explanation and dispersion around the fitted regres -
+sion line.
+2.14   |   Computational Environment 
+and Software Libraries
+All model training and inference procedures were conducted on 
+a workstation equipped with an AMD Ryzen 75800H processor 
+and 16 GB RAM. GPU acceleration was provided by an NVIDIA 
+GeForce RTX 3070 Laptop GPU (8 GB VRAM). The system op -
+erated under Windows 11 (64-  bit), and CUDA-  enabled compu-
+tation was used to accelerate deep learning model training and 
+segmentation inference. All deep learning experiments were 
+implemented in Python v. 3.10.6 using PyTorch v. 2.7.0 (Paszke 
+et al.  2019) compiled with CUDA v. 12.6 support. From an ex -
+perimental perspective, dataset partitioning was performed at 
+the image level to avoid data leakage. For DeepLabV3+, a pre -
+defined split into training and validation sets was used, while 
+for SAM2 the dataset was randomly divided into 80% training 
+and 20% validation subsets using a fixed random seed (42) to en-
+sure reproducibility. Model selection for DeepLabV3+ was based 
+on minimum validation loss, whereas for SAM2 it was based on 
+maximum validation IoU. The SAM3 model, which required no 
+training, was evaluated directly. In all cases, final performance 
+metrics were computed on independent datasets not used during 
+model training or tuning, ensuring an unbiased assessment of 
+model performance. All analyses were conducted in R (R Core 
+Team  2025), using packages from the tidyverse (Wickham 
+et al.  2019) for data manipulation, lme4 (Bates et al.  2015) for 
+mixed- effects modelling and ggplot2 (Wickham  2016) for visu -
+alization. The full analytical pipeline is fully reproducible and 
+implemented as scripted workflows.
+3   |   Results
+3.1   |   Curated and Annotated Datasets for Rust 
+Severity Segmentation
+Three curated pixel-  level annotated datasets were generated 
+in this study, collectively comprising 606 manually reviewed 
+segmentation masks of CLR lesions. These datasets include (i) 
+a manually annotated fine-  tuning set ( n = 100), (ii) a model- 
+assisted expanded dataset ( n = 506) and (iii) an independent 
+evaluation set (n = 100). All annotations were visually validated 
+to ensure consistency and biological accuracy. The resulting 
+datasets provide a structured benchmark for rust lesion seg -
+mentation under field conditions and are made publicly avail -
+able to support reproducibility and further methodological 
+/u1D70Cc = 2/u1D70C/u1D70EX /u1D70EY
+/u1D70E2
+X + /u1D70E2
+Y + /parenleft.s1/u1D707X − /u1D707Y
+/parenright.s12
+/u1D70Cc = /u1D70C× C b
+Cb = 2/u1D70EX /u1D70EY
+/u1D70E2
+X + /u1D70E2
+Y + /parenleft.s1/u1D707X − /u1D707Y
+/parenright.s12
+FIGURE 3     |    Example of the coffee leaf extraction and coffee leaf 
+rust lesion segmentation pipeline. A branch- level field image (A) is pro-
+cessed to isolate individual leaves (B), followed by generation of binary 
+rust lesion masks (C). White pixels represent predicted diseased tissue, 
+and black pixels represent background. These masks are subsequently 
+used for pixel- based severity calculation.
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 9 ===
+9 of 15
+Plant Pathology, 2026
+development. Because the datasets were collected from different 
+devices and environmental contexts, substantial natural vari -
+ability was present. This variability is an essential feature of 
+phytopathometric studies conducted under field conditions, but 
+it also introduces occasional outliers in segmentation metrics 
+and agreement analyses.
+3.2   |   Model Assisted Leaf Extraction From 
+Complex Leaf Images
+The two- stage detection–segmentation workflow (Figure 3) suc-
+cessfully converted complex branch- level images into isolated leaf 
+masks suitable for severity estimation. The pipeline consistently 
+removed background elements such as stems, soil, shadows and 
+adjacent foliage while preserving leaf structure and lesion re -
+gions. Importantly, some leaves exhibited overlapping symptoms, 
+necrotic tissue, insect damage or discolouration unrelated to rust 
+infection. These biological confounders contributed to occasional 
+segmentation errors across all methods and explain part of the 
+variability observed in downstream performance metrics.
+The YOLOv8 detector demonstrated consistently high perfor -
+mance across all evaluation metrics (Figure  4). Precision, recall, 
+mAP@50 and mAP@50–95 were all above 0.98. Both precision 
+and recall were 0.99, indicating that nearly all predicted bound -
+ing boxes corresponded to true leaf instances and that almost 
+all leaves present in the images were successfully detected. 
+Localization performance was similarly strong, with mAP@50 
+equal to 0.995 and mAP@50–95 equal to 0.987, confirming 
+accurate spatial alignment between predicted and reference 
+bounding boxes across both standard and stricter IoU thresh -
+olds. Overall, detection performance remained consistently 
+above 0.98 across all evaluated metrics, indicating highly stable 
+leaf localization under heterogeneous field conditions.
+3.3   |   Lesion Segmentation Performance 
+and Metrics
+Lesion segmentation performance differed markedly among 
+methods, reflecting distinct sensitivities to colour variability, 
+lesion morphology and image complexity (Table  3). Among all 
+methods, the zero-  shot foundation model SAM3 achieved the 
+highest overall performance, with median Dice ≈0.91 and IoU 
+≈0.83. Metric distributions were tightly clustered, indicating 
+consistent performance even across highly variable field images. 
+SAM3 also maintained balanced precision ( ≈0.93) and recall 
+(≈0.94), suggesting that it was able to distinguish diseased tissue 
+from necrosis, shadows and background artefacts more reliably 
+than other methods.
+The fully supervised DeepLabV3+ model also showed strong 
+performance (Dice ≈0.86, IoU ≈0.75) with high precision and 
+recall. However, performance was more variable across sam -
+ples, particularly in leaves exhibiting atypical symptom coloura -
+tion or complex lighting, leading to a small number of outliers in 
+the metric distributions.
+The classical image analysis methods (ImageJ and pliman) ex -
+hibited a different behaviour pattern. Both methods showed 
+high recall (> 0.90), indicating that they rarely missed diseased 
+pixels. This is particularly evident for ImageJ, whose threshold- 
+based segmentation tends to classify ambiguous pixels as dis -
+eased, resulting in fewer false negatives. However, precision 
+was substantially lower (< 0.70), reflecting systematic over- 
+segmentation. These methods struggled to distinguish rust 
+lesions from necrotic tissue, chlorosis unrelated to rust or illu -
+mination artefacts—conditions frequently observed in field- 
+acquired images. Consequently, non-  lesion pixels were often 
+included in predicted diseased regions, producing lower Dice 
+and IoU values and increased variability.
+The fine- tuned SAM2 model showed higher precision but lower 
+recall, indicating conservative segmentation that captured lesion 
+cores but occasionally missed diffuse or low-  contrast symptoms. 
+This behavior is consistent with limited fine-  tuning data and 
+reflects a trade-  off between false positives and false negatives. 
+Overall, the presence of outliers in the metric distributions is con-
+sistent with the biological heterogeneity of rust symptoms and the 
+environmental variability of field images rather than model insta-
+bility. Leaves with mixed symptoms, extreme lighting, or atypical 
+lesion morphology were particularly challenging for all methods.
+3.4   |   Agreement With Gold Standard Severity 
+Estimates
+Agreement analyses using LCCC showed highest concordance 
+for SAM3, followed by DeepLabV3+ and SAM2 (Figure  5). 
+Classical methods showed lower concordance due to systematic 
+overestimation of diseased areas. Scatterplots of estimated ver -
+sus reference severity revealed a small number of outliers across 
+all methods, especially in the case of pliman. These outliers cor -
+responded to images with extreme variability, such as (i) leaves 
+with overlapping necrotic and rust symptoms (Figure  S2C,F); 
+(ii) strong shadows or reflective lighting (Figure  S2H,I); (iii) 
+very low or very high severity levels (Figure  S2B,E). Such cases 
+are inherently difficult even for expert human raters and are 
+characteristic of field-  based assessments. Because severity es -
+timation depends on accurate discrimination between rust le -
+sions and other tissue changes, small segmentation differences 
+in these challenging images can produce larger deviations in 
+severity estimates. SAM3 showed fewer and less extreme out -
+liers, suggesting greater robustness to symptom variability and 
+environmental noise. This probably reflects the broad visual 
+representation learned during large-  scale pretraining, enabling 
+better differentiation between disease-  related colour patterns 
+and unrelated discolouration.
+4   |   Discussion
+Reliable quantification of disease severity remains a central 
+challenge in phytopathometry, particularly under heteroge -
+neous field conditions where biological variability and observer 
+subjectivity intersect (Bock et al.  2016; Bock, Chiang, and Del 
+Ponte  2022; Del Ponte et  al.  2024). In this study, foundation 
+model- based segmentation, particularly using zero-  shot SAM3, 
+achieved high spatial agreement with pixel-  level gold standard 
+annotations and produced severity estimates with concordance 
+levels comparable to and exceeding trained human raters. By 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 10 ===
+10 of 15
+ Plant Pathology, 2026
+integrating segmentation performance metrics with LCCC 
+(Lin  1989), this work bridges computer vision evaluation stan -
+dards with phytopathometric principles of measurement accu -
+racy and reproducibility.
+To our knowledge, this is the first study to evaluate zero-  shot 
+foundation segmentation models (SAM3) for quantitative 
+disease severity estimation under heterogeneous field condi -
+tions using independent pixel- level validation and concordance- 
+based severity analysis.
+Unlike conventional supervised convolutional networks, 
+whose performance depends heavily on large disease-  specific 
+annotated datasets (Barbedo  2019; Barbedo et  al.  2018; Yang 
+TABLE 3     |    Distribution of pixel- wise segmentation performance metrics across evaluated methods for coffee leaf rust lesion detection.
+Note: Rows correspond to segmentation methods and columns to the performance metrics. The median value is shown alongside the distribution of scores across test 
+images.
+FIGURE 4    |    Visual examples of the bounding boxes used for validation; the first column represents the manually annotated images used for train -
+ing (ground truth), and the next column shows the images predicted by the model for comparison.
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 11 ===
+11 of 15
+Plant Pathology, 2026
+et  al. 2024), foundation models use large-  scale pretraining to 
+learn transferable visual representations. The strong perfor -
+mance of SAM3 suggests that this generalization capacity can 
+translate into biologically meaningful severity estimation, even 
+in complex agricultural environments where annotated data re -
+main scarce (Barbedo  2019; Hughes and Salathé 2016).
+Importantly, the role of annotated data in this study differs from 
+that of conventional fully supervised pipelines. Rather than 
+relying on large-  scale manually annotated datasets for model 
+training, we adopted a hybrid strategy combining pretrained 
+models, model- assisted annotation and independent evaluation. 
+The supervised DeepLabV3+ model was trained on a relatively 
+small, curated dataset generated through model-  assisted anno -
+tation, reflecting realistic constraints associated with pixel-  level 
+labelling in plant pathology. In contrast, the SAM3 model was 
+applied in a zero- shot setting, requiring no task- specific training 
+data. Model performance was evaluated using an independent 
+set of manually annotated images, ensuring a clear separation 
+between training and evaluation. This design emphasizes ro -
+bustness under data- limited conditions rather than performance 
+gains driven by dataset scale.
+The superior performance of SAM3 relative to both classical 
+and supervised approaches most probably reflects its conceptual 
+design. Foundation segmentation models are trained to cap -
+ture broad visual concepts rather than narrow, disease-  specific 
+features (Carion et al.  2025). In the present study, SAM3 main -
+tained balanced precision and recall under variable illumina -
+tion, complex canopy backgrounds, mixed symptom expression 
+and leaf texture variability, conditions typical of field-  acquired 
+coffee images. In contrast, threshold-  based approaches such 
+as ImageJ and pliman were highly sensitive to colour vari -
+ability and frequently overestimated diseased area when ne -
+crotic tissue, chlorosis or shadows resembled rust lesions (Bock 
+et al. 2020; Olivoto 2022).
+The fully supervised DeepLabV3+ model (Chen et  al.  2018) 
+showed a good performance but exhibited greater variability 
+across atypical symptom presentations, while the fine-  tuned 
+SAM2 model demonstrated conservative segmentation be -
+haviour, most probably reflecting limited fine-  tuning data (Ma 
+et al.  2024; Ravi et al.  2024). Importantly, agreement analyses 
+demonstrated that SAM3 achieved a LCCC of 0.95. In com -
+parison, aided visual assessments performed on the same set 
+of leaves by two trained raters in real field conditions yielded 
+LCCC values of 0.87 and 0.89 (Romero-  Benavides et al.  2026). 
+These values are consistent with expected inter-  rater variability 
+reported in visual phytopathometry studies (Bock et  al.  2016; 
+Del Ponte et  al.  2022). The higher concordance achieved by 
+SAM3 suggests that foundation model-  based segmentation 
+can provide severity estimates at least as reproducible as ex -
+perienced human raters, while reducing subjective variability. 
+Even modest gains in agreement at the measurement level can 
+FIGURE 5    |    Relationship between estimated and reference disease severity of coffee leaf rust for each evaluation method. Each panel corresponds 
+to a different assessment approach (method vs. reference from manual annotation). Each point represents an individual leaf, and the solid line indi -
+cates the fitted linear regression. The close alignment of points along the 1:1 trend demonstrates high agreement between estimated and reference 
+values.
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 12 ===
+12 of 15
+ Plant Pathology, 2026
+translate into substantial improvements in downstream infer -
+ence, as reduced bias and variance increase statistical power 
+to detect treatment effects and differences among genotypes. 
+In this sense, improved segmentation accuracy is not merely a 
+technical gain, but a factor that directly influences the reliability 
+and interpretability of epidemiological and experimental con -
+clusions. Rather than replacing expert evaluation, such systems 
+may serve as objective reference tools for rater calibration, train-
+ing programs and large-  scale epidemiological trials requiring 
+standardized assessments.
+Accurate isolation of individual leaves is a prerequisite for reli -
+able severity estimation because proportional disease measure -
+ments depend directly on precise delineation of total leaf area 
+(Del Ponte et al.  2024). The two-  stage detection–segmentation 
+pipeline implemented here ensured that lesion quantification 
+was restricted to biologically relevant regions of interest. The 
+YOLOv8 detector demonstrated precision and recall values 
+above 0.98, indicating highly stable leaf localization even under 
+partial occlusion and variable illumination. By minimizing 
+background interference and constraining segmentation to lo -
+calized leaf regions, the pipeline reduced error propagation and 
+improved stability of downstream severity estimates. These 
+findings reinforce the importance of structured instance seg -
+mentation workflows when operating under realistic field con -
+ditions (Islam et al. 2025).
+This study also contributes a curated dataset of pixel-  level CLR 
+annotations linked to quantitative severity measurements. 
+Despite the expansion of image repositories such as PlantVillage 
+(Hughes and Salathé 2016) and Digipathos (Barbedo 2019), most 
+publicly available datasets focus on classification or detection 
+tasks and lack high-  resolution lesion masks suitable for severity 
+quantification. By providing validated pixel-  level annotations 
+collected under heterogeneous field environments, this dataset 
+addresses a persistent bottleneck in plant disease quantification 
+research (Barbedo et al.  2018) and supports reproducibility and 
+benchmarking across computational frameworks.
+The presence of occasional outliers in segmentation metrics and 
+concordance analyses should be interpreted within the biological 
+complexity of field- acquired images. Leaves frequently exhibited 
+overlapping necrosis, insect damage, uneven illumination and 
+mixed symptom expression—conditions that challenge both au -
+tomated systems and human raters (Bock et al. 2016). Because se-
+verity is calculated as a ratio between diseased and total leaf area, 
+small differences in lesion boundary delineation can produce dis-
+proportionately large deviations at very low or very high disease 
+levels. Notably, SAM3 exhibited fewer and less extreme devia -
+tions relative to other approaches, suggesting greater robustness 
+to environmental heterogeneity. Rather than indicating instabil-
+ity, these outliers underscore the intrinsic difficulty of field- based 
+phytopathometry and highlight the importance of evaluating seg-
+mentation methods under realistic agronomic variability.
+Beyond methodological advances, improved severity estima -
+tion has practical implications for coffee disease management. 
+Reliable quantification of rust severity supports epidemic mod -
+elling, cultivar resistance screening and fungicide decision 
+thresholds (Avelino et al.  2018; Bock et al.  2020). Family farm -
+ing coffee production systems are common in Brazil (FAO 2014; 
+IBGE  2017), but access to trained raters and technical infra -
+structure is often limited. Automated, image- based severity esti-
+mation from field- acquired photographs may therefore enhance 
+consistency of monitoring, reduce observer bias and support 
+more equitable access to data-  driven disease management tools 
+(Mutka and Bart 2015).
+In addition to methodological scalability, foundation models 
+offer a pathway toward technological accessibility. Because zero- 
+shot segmentation does not require disease-  specific retraining, 
+deployment through mobile-  based applications becomes more 
+feasible than traditional supervised pipelines that depend on 
+continuous annotation, retraining and version control. Cloud- 
+based or edge-  optimized implementations could allow farm -
+ers or extension agents to capture field images using standard 
+smartphones and receive standardized severity estimates in real 
+time. Such accessibility is particularly relevant in smallholder- 
+dominated production systems, where technical infrastructure 
+and specialized training are limited. By reducing dependence 
+on expert raters and computationally intensive retraining work -
+flows, foundation model-  assisted segmentation may contribute 
+to democratizing quantitative phytopathometry and expanding 
+access to reproducible disease assessment tools across diverse 
+agricultural contexts.
+Despite encouraging results, some limitations warrant consider-
+ation. The datasets represent a limited number of environments 
+and a focus exclusively on CLR Additional validation across cul-
+tivars, climatic regions and other foliar diseases is necessary to 
+confirm generalizability. Furthermore, integration into mobile 
+platforms and decision-  support systems remains a critical step 
+for large- scale adoption. Future research should explore deploy-
+ment in farmer-  oriented mobile applications and evaluate tem -
+poral disease monitoring frameworks that combine automated 
+severity estimation with epidemiological modelling.
+Overall, the results demonstrate that foundation segmentation 
+models can operate within the biological and environmental 
+variability inherent to field- based phytopathometry. By reducing 
+dependence on large disease-  specific annotated datasets while 
+achieving concordance comparable to or exceeding trained rat -
+ers, foundation models represent a methodological shift toward 
+scalable, reproducible and biologically grounded severity esti -
+mation in plant disease research.
+Author Contributions
+Emerson M. Del Ponte:  funding acquisition, writing – review and 
+editing, supervision, project administration. Mary Paz Romero- 
+Benavides:  conceptualization, investigation, visualization, writing – 
+original draft, software, formal analysis, data curation, methodology, 
+writing – review and editing. Waldênia de Melo Moura:  supervision, 
+data curation, writing – review and editing, project administration, 
+funding acquisition, resources.
+Acknowledgements
+E. M. Del Ponte acknowledges CNPq for a Productivity Research 
+Fellowship from the Conselho Nacional de Desenvolvimento Científico 
+e Tecnológico (312882/2023–8). M.P. Romero-  Benavides was supported 
+by the Coordination for the Improvement of Higher EducationPersonnel 
+(CAPES Financial Code 01). W. M. Moura acknowledges FAPEMIG for 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 13 ===
+13 of 15
+Plant Pathology, 2026
+a Productivity Research Fellowship from the Fundação de Amparo à 
+Pesquisa do Estado de Minas Gerais and for the financial support for 
+conducting the research. All authors contributed to data interpretation 
+and reviewed and approved the final manuscript. The authors would 
+like to acknowledge Prof. Hugo Neves de Oliveira for his insightful 
+suggestions on improving transparency, reproducibility and report -
+ing practices in the use of artificial intelligence methods. The Article 
+Processing Charge for the publication of this research was funded by 
+the Coordenação de Aperfeiçoamento de Pessoal de Nível Superior -  
+Brasil (CAPES) (ROR identifier: 00x0ma614).
+Funding
+This work was supported by Conselho Nacional de Desenvolvimento 
+Científico e Tecnológico, 312882/2023–8. Coordinação de 
+Aperfeiçoamento de Pessoal de Nível Superior, 001. Fundação de 
+Amparo à Pesquisa do Estado de Minas Gerais. Empresa de Pesquisa 
+Agropecuária de Minas Gerais.
+Conflicts of Interest
+The authors declare no conflicts of interest.
+Data Availability Statement
+The datasets generated and analysed during the current study are pub -
+licly available. The manually annotated dataset used for SAM2 fine- 
+tuning (SAM_CLR) is available at: https:// unive rse. robof low. com/ 
+clr-  zky50/  clr_ sam/ datas et/ 1. The expanded model-  assisted annotated 
+dataset used for DeepLabV3+ training (DL506) is available at: https:// 
+unive rse. robof low. com/ clr-  zky50/  dl506/  datas et/ 1. The independent 
+hand- annotated validation dataset (100 images) used for performance 
+evaluation and agreement analysis is available at: https:// unive rse. 
+robof low. com/ clr-  zky50/  imgte st-  fvn9j/  datas et/ 1. Model weights, infer -
+ence scripts and the full analytical pipeline are publicly accessible via 
+Hugging Face at: https:// huggi ngface. co/ MaryP azRB/ Paper_ CLR_ CV. 
+All datasets include pixel- level annotations for coffee leaf rust lesion seg-
+mentation and are provided to support reproducibility, benchmarking 
+and further methodological development in phytopathometry and plant 
+disease severity estimation. A data card and model card with instruc -
+tions and requirements of the project are also available in Huggingface 
+and Github as an addendum.
+References
+Avelino, J., C. Allinne, R. Cerda, L. Willocquet, and S. Savary. 2018. 
+“Multiple- Disease System in Coffee: From Crop Loss Assessment to 
+Sustainable Management.” Annual Review of Phytopathology  56: 611–
+635. https:// doi. org/ 10. 1146/ annur ev-  phyto -  08041 7-  050117.
+Barbedo, J. G. A. 2016. “A Review on the Main Challenges in Automatic 
+Plant Disease Identification Based on Visible Range Images.” Biosystems 
+Engineering 144: 52–60. https:// doi. org/ 10. 1016/j. biosy stems eng. 2016. 
+01. 017.
+Barbedo, J. G. A. 2019. “Plant Disease Identification From Individual 
+Lesions and Spots Using Deep Learning.” Biosystems Engineering  180: 
+96–107. https:// doi. org/ 10. 1016/j. biosy stems eng. 2019. 02. 002.
+Barbedo, J. G. A., L. V. Koenigkan, B. A. Halfeld-  Vieira, et  al. 2018. 
+“Annotated Plant Pathology Databases for Image-  Based Detection and 
+Recognition of Diseases.” IEEE Latin America Transactions  16, no. 6: 
+1749–1757. https:// doi. org/ 10. 1109/ TLA. 2018. 8444395.
+Bates, D., M. Mächler, B. Bolker, and S. Walker. 2015. “Fitting Linear 
+Mixed- Effects Models Using lme4.” Journal of Statistical Software  67, 
+no. 1: 1–48. https:// doi. org/ 10. 18637/  jss. v067. i01.
+Belan, L. L., L. L. Belan, A. D. Rafael, et  al. 2020. “Standard Area 
+Diagram With Color Photographs to Estimate the Severity of Coffee 
+Leaf Rust in Coffea canephora .” Crop Protection  130: 105077. https:// doi. 
+org/ 10. 1016/j. cropro. 2020. 105077.
+Belan, L. L., L. L. Belan, L. S. Satiro, W. B. Moraes, W. C. de Jesus 
+Junior, and W. B. Moraes. 2021. “A Comparison of Sampling Methods 
+to Accurately Estimate the Incidence of Leaf Rust on Conilon Coffee.” 
+Australasian Plant Pathology  50, no. 6: 729–737. https:// doi. org/ 10. 1007/ 
+s1331 3-  021-  00823 -  y.
+Berny Mier y Teran, J. C., S. Pruvot- Woehl, C. Maina, et al. 2025. “Global 
+Coffea arabica  Variety Trials Reveal Genotype-  By- Environment 
+Interactions in Resistance to Coffee Leaf Rust ( Hemileia vastatrix ).” 
+Frontiers in Plant Science  16: 1583595. https:// doi. org/ 10. 3389/ fpls. 2025. 
+1583595.
+Bock, C. H., J. G. A. Barbedo, E. M. Del Ponte, et al. 2020. “From Visual 
+Estimates to Fully Automated Sensor-  Based Measurements of Plant 
+Disease Severity: Status and Challenges for Improving Accuracy.” 
+Phytopathology Research  2: 9. https:// doi. org/ 10. 1186/ s4248 3-  020-  
+00049  -  8.
+Bock, C. H., K. S. Chiang, and E. M. Del Ponte. 2016. “Accuracy of Plant 
+Specimen Disease Severity Estimates: Concepts, History, Methods, 
+Ramifications and Challenges for the Future.” CABI Reviews  2016, no. 
+32: 1–21. https:// doi. org/ 10. 1079/ PAVSN NR201 611032.
+Bock, C. H., K. S. Chiang, and E. M. Del Ponte. 2022. “Plant Disease 
+Severity Estimated Visually: A Century of Research, Best Practices, 
+and Opportunities for Improving Methods and Practices to Maximize 
+Accuracy.” Tropical Plant Pathology  47, no. 1: 25–42.
+Bock, C. H., S. J. Pethybridge, J. G. A. Barbedo, P. D. Esker, A.-  K. 
+Mahlein, and E. M. Del Ponte. 2022. “A Phytopathometry Glossary for 
+the Twenty- First Century: Towards Consistency and Precision in Intra-  
+and Inter-  Disciplinary Dialogues.” Tropical Plant Pathology  47, no. 1: 
+14–24. https:// doi. org/ 10. 1007/ s4085 8-  021-  00454 -  0.
+Bonnet, A. 2024. Learn how to fine-  tune the Segment Anything Model 
+(SAM). Encord. https:// encord. com/ blog/ learn -  how-  to-  fine-  tune-  the-  
+segme nt-  anyth ing-  model -  sam/ .
+Caixeta, E. T., M. L. Franzin, M. A. G. Ferrão, et al. 2024. Manejo inte-
+grado de pragas e doenças dos cafés conilon e robusta (Circular Técnica 
+No. 009) . Embrapa Café. https:// www. embra pa. br/ busca -  de-  publi 
+cacoes/ - / publi cacao/  1152171.
+Capucho, A. S., L. Zambolim, H. S. S. Duarte, and G. R. O. Vaz. 2011. 
+“Development and Validation of a Standard Area Diagram Set to Estimate 
+Severity of Leaf Rust in Coffea arabica and C. canephora.” Plant Pathology 
+60: 1144–1150. https:// doi. org/ 10. 1111/j. 1365-  3059. 2011. 02472. x.
+Carion, N., L. Gustafson, Y.-  T. Hu, et  al. 2025. “SAM 3: Segment 
+Anything With Concepts.” arXiv. https:// arxiv. org/ abs/ 2511. 16719 . 
+[Preprint].
+Chen, L.-  C., Y. Zhu, G. Papandreou, F. Schroff, and H. Adam. 2018. 
+“Encoder–Decoder With Atrous Separable Convolution for Semantic 
+Image Segmentation.” arXiv. https:// arxiv. org/ abs/ 1802. 02611 . [Preprint].
+Cunha, R. L., E. A. Pozza, W. P. Dias, and P. B. Barreti. 2009. 
+“Desenvolvimento e validação de uma escala diagramática para 
+avaliar a severidade da ferrugem ( Hemileia vastatrix ) do cafeeiro.” 
+In Anais do II Simpósio de Pesquisa dos Cafés do Brasil , 1101–1108. 
+Embrapa Café.
+Del Ponte, E. M., L. I. Cazón, K. S. Alves, S. J. Pethybridge, and C. H. 
+Bock. 2022. “How Much Do Standard Area Diagrams Improve Accuracy 
+of Visual Estimates of the Percentage Area Diseased? A Systematic 
+Review and Meta-  Analysis.” Tropical Plant Pathology  47, no. 1: 43–57. 
+https:// doi. org/ 10. 1007/ s4085 8-  021-  00479 -  5.
+Del Ponte, E. M., A.-  K. Mahlein, and C. H. Bock. 2024. “Plant Disease 
+Quantification.” In Agrios' Plant Pathology , edited by R. P. Oliver, 6th 
+ed., 211–225. Academic Press. https:// doi. org/ 10. 1016/ B978-  0-  12-  82242 
+9-  8. 00006 -  6.
+Del Ponte, E. M., S. J. Pethybridge, C. H. Bock, S. J. Michereff, F. J. 
+Machado, and P. Spolti. 2017. “Standard Area Diagrams for Aiding 
+Severity Estimation: Scientometrics, Pathosystems, and Methodological 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 14 ===
+14 of 15
+ Plant Pathology, 2026
+Trends in the Last 25 Years.” Phytopathology  107, no. 10: 1161–1174. 
+https:// doi. org/ 10. 1094/ PHYTO -  02-  17-  0069-  FI.
+Ehrenbergerová, L., A. Kučera, E. Cienciala, J. Trochta, and D. Volařík. 
+2018. “Identifying Key Factors Affecting Coffee Leaf Rust Incidence in 
+Agroforestry Plantations in Peru.” Agroforestry Systems  92, no. 6: 1551–
+1565. https:// doi. org/ 10. 1007/ s1045 7-  017-  0101-  x.
+Figueiredo, Y. F., J. M. Oliveira, K. A. Almeida, et al. 2022. “Coffee Leaf 
+Rust Assessment: Comparison and Validation of Diagrammatic Scales 
+for Coffea arabica.” European Journal of Plant Pathology  164, no. 3: 411–
+427. https:// doi. org/ 10. 1007/ s1065 8-  022-  02570 -  2.
+Food and Agriculture Organization of the United Nations (FAO). 
+2014. “The State of Food and Agriculture 2014: Innovation in Family 
+Farming.” https:// openk nowle dge. fao. org/ server/ api/ core/ bitst reams/  
+f6b32 ac3-  74c8-  4c4b-  ac6b-  60a21 d7420 2f/ content.
+Fragoso, J., C. Silva, T. Paixão, et al. 2025. “Coffee-  Leaf Diseases and 
+Pests Detection Based on YOLO Models.” Applied Sciences  15, no. 9: 
+5040. https:// doi. org/ 10. 3390/ app15 095040.
+Gonçalves, J. P., F. A. C. Pinto, D. M. Queiroz, F. M. M. Villar, J. G. A. 
+Barbedo, and E. M. Del Ponte. 2021. “Deep Learning Architectures for 
+Semantic Segmentation and Automatic Estimation of Severity of Foliar 
+Symptoms Caused by Diseases or Pests.” Biosystems Engineering 210: 129–
+142. https:// doi. org/ 10. 1016/j. biosy stems eng. 2021. 08. 011.
+Haddad, F., L. A. Maffia, E. S. G. Mizubuti, and H. Teixeira. 2009. 
+“Biological Control of Coffee Rust by Antagonistic Bacteria Under Field 
+Conditions in Brazil.” Biological Control  49, no. 2: 114–119. https:// doi. 
+org/ 10. 1016/j. bioco ntrol. 2009. 02. 004.
+Hughes, D. P., and M. Salathé. 2016. “An Open Access Repository of 
+Images on Plant Health to Enable the Development of Mobile Disease 
+Diagnostics.” arXiv. https:// doi. org/ 10. 48550/  arXiv. 1511. 08060 . [Preprint].
+Instituto Brasileiro de Geografia e Estatística (IBGE). 2017. “Resultados 
+do Censo Agro 2017 IBGE.” https:// censo agro2 017. ibge. gov. br/ templ 
+ates/ censo_ agro/ resul tados agro/ index. html.
+Isensee, F., T. Wald, C. Ulrich, et al. 2024. “Medical Image Computing and 
+Computer- Assisted Intervention – MICCAI 2024.” In nnU- Net Revisited: 
+A Call for Rigorous Validation in 3D Medical Image Segmentation , edited 
+by M. G. Linguraru, Q. Dou, and Å. Feragen, 488–498. Springer Nature 
+Switzerland. https:// doi. org/ 10. 1007/ 978-  3-  031-  72114 -  4_ 47.
+Islam, S. U., G. Ferraioli, and V. Pascazio. 2025. “Tomato Leaf Detection, 
+Segmentation, and Extraction in Real-  Time Environment for Accurate 
+Disease Detection.” AgriEngineering  7, no. 4: 120. https:// doi. org/ 10. 
+3390/ agrie ngine ering 7040120.
+Jepkoech, J., D. M. Mugo, B. K. Kenduiywo, and E. C. Too. 2021. “Arabica 
+Coffee Leaf Images Dataset for Coffee Leaf Disease Detection and 
+Classification.” Data in Brief 36: 107142. https:// doi. org/ 10. 1016/j. dib. 2021. 
+107142.
+Kushalappa, A. C., and G. M. Chaves. 1980. “An Analysis of the 
+Development of Coffee Rust in the Field.” Fitopatologia Brasileira  6: 
+95–113.
+Lamari, L. 2002. ASSESS 2.0: Image Analysis Software for Plant Disease 
+Quantification . APS Press.
+Li, J., Q. Feng, J. Zhang, and S. Yang. 2025. “EMSAM: Enhanced Multi-  
+Scale Segment Anything Model for Leaf Disease Segmentation.” Frontiers 
+in Plant Science 16: 1564079. https:// doi. org/ 10. 3389/ fpls. 2025. 1564079.
+Lin, L. I. 1989. “A Concordance Correlation Coefficient to Evaluate 
+Reproducibility.” Biometrics  45, no. 1: 255–268.
+Lindow, S. E., and R. R. Webb. 1983. “Quantification of Foliar Plant 
+Disease Symptoms by Microcomputer- Digitized Video Image Analysis.” 
+Phytopathology  73, no. 4: 520–524.
+Litjens, G., T. Kooi, B. Ehteshami Bejnordi, et  al. 2017. “A Survey on 
+Deep Learning in Medical Image Analysis.” Medical Image Analysis  42: 
+60–88. https:// doi. org/ 10. 1016/j. media. 2017. 07. 005.
+Ma, J., Y. He, F. Li, L. Han, C. You, and B. Wang. 2024. “Segment 
+Anything in Medical Images.” Nature Communications  15, no. 1: 654. 
+https:// doi. org/ 10. 1038/ s4146 7-  024-  44824 -  z.
+Madden, L. V., G. Hughes, and F. van den Bosch. 2007. “Measuring 
+Plant Diseases.” In The Study of Plant Disease Epidemics , 11–31. APS 
+Press. https:// doi. org/ 10. 1094/ 97808 90545 058. 002.
+Moura, W. M., C. F. Moreira, V. M. S. Barros, et al. 2025. “Cafeicultura 
+em sistemas de base agroecológica.” In Café arábica: Tecnologias de pro -
+dução, edited by J. C. R. Abrahão, V. T. Andrade, R. L. Cunha, A. D. 
+Ferreira, and G. R. Carvalho, 634–700. EPAMIG.
+Mutka, A. M., and R. S. Bart. 2015. “Image-  Based Phenotyping of Plant 
+Disease Symptoms.” Frontiers in Plant Science  5: 734. https:// doi. org/ 10. 
+3389/ fpls. 2014. 00734 .
+Nguyen Quoc, K., P. D. Dao, and L.- D. Quach. 2026. “LeafNet: A Large- 
+Scale Dataset and Comprehensive Benchmark for Foundational Vision- 
+Language Understanding of Plant Diseases.” arXiv. https:// arxiv. org/ 
+abs/ 2602. 13662 . [Preprint].
+Olivoto, T. 2022. “Lights, Camera, Pliman! An R Package for Plant 
+Image Analysis.” Methods in Ecology and Evolution  13, no. 4: 789–798. 
+https:// doi. org/ 10. 1111/ 2041-  210X. 13803 .
+Olivoto, T., S. M. P. Andrade, and E. M. Del Ponte. 2022. “Measuring 
+Plant Disease Severity in R: Introducing and Evaluating the Pliman 
+Package.” Tropical Plant Pathology  47: 95–104. https:// doi. org/ 10. 1007/ 
+s4085  8-  021-  00487 -  5.
+Paszke, A., S. Gross, F. Massa, et  al. 2019. “PyTorch: An Imperative 
+Style, High-  Performance Deep Learning Library.” arXiv. https:// arxiv. 
+org/ abs/ 1912. 01703 . [Preprint].
+Pethybridge, S. J., and S. C. Nelson. 2015. “Leaf Doctor: A New Portable 
+Application for Quantifying Plant Disease Severity.” Plant Disease  99, 
+no. 10: 1310–1316. https:// doi. org/ 10. 1094/ PDIS-  03-  15-  0319-  RE.
+R Core Team. 2025. “R: A Language and Environment for Statistical 
+Computing. R Foundation for Statistical Computing.” https:// www. R-  
+proje ct. org/ .
+Ravi, N., V. Gabeur, Y.- T. Hu, et al. 2024. “SAM 2: Segment Anything in 
+Images and Videos.” arXiv. https:// doi. org/ 10. 48550/  arXiv. 2408. 00714 . 
+[Preprint].
+Ren, T., S. Liu, A. Zeng, et  al. 2024. “Grounded SAM: Assembling 
+Open- World Models for Diverse Visual Tasks.”  arXiv. https:// arxiv. 
+org/ abs/ 2401. 14159 . [Preprint].
+Romero- Benavides, M. P., H. S. Sant, A. Andrade, et al. 2026. “Standard 
+Area Diagram Design Determines Accuracy, Speed, and Sampling 
+Efficiency in Coffee Leaf Rust Assessment.” agriRxiv . https:// doi. org/ 
+10. 31220/  agriR xiv. 2026. 00399 . [Preprint].
+Schneider, C. A., W. S. Rasband, and K. W. Eliceiri. 2012. “NIH Image to 
+ImageJ: 25 Years of Image Analysis.” Nature Methods  9, no. 7: 671–675. 
+https:// doi. org/ 10. 1038/ nmeth. 2089.
+Sera, G. H., C. H. S. de Carvalho, J. C. de Rezende Abrahão, et al. 2022. 
+“Coffee Leaf Rust in Brazil: Historical Events, Current Situation, and 
+Control Measures.” Agronomy 12: 496. https:// doi. org/ 10. 3390/ agron 
+omy12 020496.
+Stevenson, M., and E. Sergeant. 2026. “epiR: Tools for the Analysis of 
+Epidemiological Data (R Package Version 2.0.92).” https:// CRAN. R-  
+proje ct. org/ packa ge= epiR.
+Szeliski, R. 2022. Computer Vision: Algorithms and Applications . 2nd 
+ed. Springer. https:// doi. org/ 10. 1007/ 978-  3-  030-  34372 -  9.
+Tassis, L. M., J. E. Tozzi de Souza, and R. A. Krohling. 2021. “A Deep 
+Learning Approach Combining Instance and Semantic Segmentation 
+to Identify Diseases and Pests of Coffee Leaves From In-  Field Images.” 
+Computers and Electronics in Agriculture  186: 106191. https:// doi. org/ 
+10. 1016/j. compag. 2021. 106191.
+Tucker, C. C., and S. Chakraborty. 1997. “Quantitative Assessment 
+of Lesion Characteristics and Disease Severity Using Digital Image 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 15 ===
+15 of 15
+Plant Pathology, 2026
+Processing.” Journal of Phytopathology  145, no. 7: 273–278. https:// doi. 
+org/ 10. 1111/j. 1439-  0434. 1997. tb004 00. x.
+Wickham, H. 2016. ggplot2: Elegant Graphics for Data Analysis . 
+Springer- Verlag. https:// ggplo t2. tidyv erse. org.
+Wickham, H., M. Averick, J. Bryan, et  al. 2019. “Welcome to the 
+Tidyverse.” Journal of Open Source Software  4, no. 43: 1686. https:// doi. 
+org/ 10. 21105/  joss. 01686 .
+Yang, B., M. Li, F. Li, et al. 2024. “A Novel Plant Type, Leaf Disease and 
+Severity Identification Framework Using CNN and Transformer With 
+Multi- Label Method.” Scientific Reports  14, no. 1: 11664. https:// doi. org/ 
+10. 1038/ s4159 8-  024-  62452 -  x.
+Zenkl, R., B. A. McDonald, A. Walter, M. Unvericht, C. Saintenac, 
+and J. Anderegg. 2025. “From Canopy Images to Organ-  Level Disease 
+Assessments: A Scalable Approach to Measure Quantitative Resistance 
+in the Field.” bioRxiv. https:// doi. org/ 10. 1101/ 2025. 04. 30. 651476. 
+[Preprint].
+Supporting Information
+Additional supporting information can be found online in the 
+Supporting Information section. Figure S1:  The red green blue colour 
+palettes of the diseased (A), healthy (B) and background (C) sections for 
+coffee leaf rust model-  prediction using pliman. Figure S2:  Qualitative 
+comparison of coffee leaf rust lesion segmentation outcomes across 
+methods and error patterns. Columns represent predominant predic -
+tion behaviours: left, higher agreement with reference lesions (true 
+positives); centre, predominance of false negatives (missed lesions); and 
+right, predominance of false positives (over-  segmentation). Rows corre -
+spond to segmentation approaches: A–C, DeepLabV3+; D–F, ImageJ; 
+and G–I, pliman. White regions denote reference (annotated) lesion 
+areas, while coloured overlays indicate method-  specific predictions. 
+Blue highlights missed lesion areas (false negatives), and red highlights 
+over- segmented regions (false positives), allowing visual assessment of 
+agreement and error structure across methods. 
+ 13653059, 2026, 3, Downloaded from https://bsppjournals.onlinelibrary.wiley.com/doi/10.1111/ppa.70191 by Capes, Wiley Online Library on [16/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+

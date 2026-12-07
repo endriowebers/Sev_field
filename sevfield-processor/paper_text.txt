@@ -1,0 +1,1129 @@
+=== PAGE 1 ===
+Vol.:(0123456789)
+Tropical Plant Pathology           (2026) 51:74  
+https://doi.org/10.1007/s40858-026-00845-1
+ORIGINAL ARTICLE
+Deep learning–based computer vision for rapid and accurate 
+quantitative field assessment of powdery mildew severity: model 
+comparison, validation, and agreement with human raters
+Jesus Enrique Flores‑Riera1 · William Fernando Cárdenas‑Urrego1 · Victor Hugo Aguilar2 · Emerson Medeiros Del Ponte3 · 
+Joaquín Guillermo Ramírez‑Gil1 
+Received: 4 June 2026 / Accepted: 12 August 2026 
+© The Author(s) 2026
+Abstract
+Quantifying foliar disease severity accurately and reproducibly remains a fundamental challenge in plant pathology, as 
+traditional visual assessment is inherently subjective and prone to rater variability. Although computer vision has enabled 
+automated disease detection, validated end-to-end frameworks that integrate reference generation, model training, and 
+field-deployable percent severity estimation are lacking. Here, we developed and validated a computer vision pipeline for 
+quantifying powdery mildew (Oidium spp.) severity in pea (Pisum sativum) using smartphone-acquired images under field 
+conditions, with tomato (Solanum lycopersicum) powdery mildew serving as a cross-species validation system. A semi-
+automated multichannel segmentation approach generated continuous percent severity estimates as reproducible training 
+references. Among evaluated deep learning architectures, a YOLO-based model was selected for its superior balance of 
+predictive accuracy, computational efficiency, and deployment flexibility and was integrated into PowderyComputerVision, 
+a purpose-built web application enabling real-time inference. Under field conditions, the automated system showed sub-
+stantially higher agreement with reference severity values than trained human raters (concordance correlation coefficient 
+(CCC), 0.952 vs. 0.513). A linear mixed-effects model revealed that human evaluators produced absolute estimation errors 
+280.96 times greater than the automated system (p < 0.0001; 95% CI 120.34–655.91). Performance remained robust across 
+variable lighting conditions, imaging angles, and plant structures, supporting applicability beyond controlled settings. The 
+proposed four-stage pipeline comprising image capture, host and disease classification via YOLOv11m-cls, leaf localization 
+via YOLOv11n-seg, and lesion quantification via multichannel segmentation offers a scalable, objective, and reproducible 
+framework for continuous field-based disease severity estimation.
+Keywords Data-driven · Plant disease detection · Precision agriculture · Web application · YOLO
+Introduction
+Accurate and reproducible quantification of disease sever -
+ity is central to epidemiological research, resistance screen-
+ing, and crop protection decision-making in plant pathol-
+ogy (Bock et al. 2022; Del Ponte 2023). Visual assessment, 
+the most widely used approach, is inherently subjective and 
+susceptible to both inter- and intra-rater variability, par -
+ticularly under heterogeneous field conditions (Bock et al. 
+2022). Although diagrammatic scales have been developed 
+to standardize severity estimation and can improve accuracy, 
+precision, and reliability, substantial disagreement among 
+raters persists, especially among inexperienced evalua-
+tors and when lesion shape, size, and color vary markedly 
+(Neves et al. 2024; Rocha et al. 2024; Soares et al. 2024). 
+ * Joaquín Guillermo Ramírez-Gil 
+ jgramireg@unal.edu.co
+1 Laboratorio de Agrocomputación y Análisis 
+Epidemiológico, Center of Excellence in Scientific 
+Computing, Departamento de Agronomía, Facultad de 
+Ciencias Agrarias, Universidad Nacional de Colombia, 
+110111 Bogotá, Colombia
+2 Facultad de Agronomía, Universidad Autónoma de Sinaloa, 
+80000 Culiacán, Sinaloa, México
+3 Departamento de Fitopatologia, Universidade Federal de 
+Viçosa, Viçosa, MG 36570-900, Brazil
+=== PAGE 2 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 2 of 17
+This variability ultimately constrains the reproducibility of 
+severity data and limits their utility for both research and 
+disease management decisions.
+Advances in imaging and artificial intelligence have 
+opened new possibilities for objective, scalable disease 
+quantification. Imaging systems combined with deep learn-
+ing models including convolutional neural networks (CNNs) 
+and object detection architectures such as YOLO have dem-
+onstrated high accuracy in disease detection and classifica-
+tion tasks (Pandian et al. 2022; Sun et al. 2022 ; Upadhyay 
+et al. 2025; Zang et al. 2025). However, most studies focus 
+on disease presence or categorical severity, and relatively 
+few address percent severity estimation under realistic field 
+conditions or provide integrated workflows linking refer -
+ence generation, model training, and deployment (Garg 
+et al. 2021; Kaur et al. 2025; Romero-Benavides et al. 
+2026). Moreover, few provide integrated workflows that 
+link reference generation, model training, and operational 
+deployment, and none has been systematically benchmarked 
+against human visual assessment under in situ conditions.
+Bridging this gap requires approaches that are not only 
+technically accurate but also practically deployable and 
+explicitly validated against human assessment under real-
+world conditions. Web and mobile diagnostic applications 
+have shown potential to support in-field disease identifica-
+tion and management decisions; however, their quantitative 
+reliability relative to traditional visual assessment remains 
+insufficiently characterized, and most tools report only pres-
+ence/absence or coarse severity categories rather than con-
+tinuous estimates (Islam et al. 2023; Janarthan et al. 2022; 
+Khan et al. 2023; Pendam et al. 2023). A rigorous field 
+comparison between automated and human-based severity 
+estimation including an explicit analysis of error sources 
+is therefore needed to establish the conditions under which 
+computer vision can serve as a dependable operational 
+alternative.
+To address these gaps, we developed and validated a 
+YOLO-driven percent severity estimation pipeline for pow-
+dery mildew, a high-impact obligate pathogen affecting mul-
+tiple crops worldwide and particularly problematic in green-
+house production systems. Powdery mildew in pea (Pisum 
+sativum L.), caused by Oidium spp., provides a tractable 
+model pathosystem due to its distinctive white epiphytic 
+symptoms and agronomic relevance (Devi et al. 2022; Durán 
+et al. 2021). Cross-species evaluation using tomato (Solanum 
+lycopersicum L.) additionally enabled assessment of model 
+robustness under varying host morphologies and symptom 
+expressions (Bhandari et al. 2023; Sembiring et al. 2021; 
+Upadhyay et al. 2025).
+In this study, a field-applicable computer vision work -
+flow was developed for quantitative estimation of disease 
+severity using smartphone-acquired images. Specifically, 
+we (i) developed a semi-automated multichannel seg-
+mentation approach to generate continuous, reproducible 
+severity estimates as training references; (ii) benchmarked 
+CNN and YOLO-based deep learning architectures on 
+smartphone-acquired imagery; (iii) integrated the best-
+performing model into PowderyComputerVision (PCV), 
+a web-based application enabling real-time inference; and 
+(iv) evaluated system performance under field conditions 
+through direct comparison with trained human raters, 
+using concordance and mixed-effects modeling to quan-
+tify accuracy and sources of estimation error. Among the 
+architectures benchmarked, a YOLO-based model offered 
+the best trade-off between accuracy, inference time, and 
+carbon footprint and was therefore integrated into a web-
+based application for real-time inference. The system was 
+evaluated under field conditions through direct comparison 
+with human visual assessment, with the objective of deter -
+mining whether computer vision can provide a consistent 
+and scalable alternative for disease severity quantification.
+Materials and methods
+Methodological approach
+The methodological framework was designed to develop 
+and validate a field-deployable, image-based pipeline for 
+quantitative disease severity estimation (Fig.  1). Reference 
+images of symptomatic pea leaves were acquired from 
+multiple canopy positions under both controlled and field-
+like conditions and supplemented with images of naturally 
+infected pea and tomato plants to capture environmental 
+variability. A semi-automated multichannel segmentation 
+procedure was used to derive continuous severity values, 
+providing a reproducible reference for model training and 
+evaluation. Deep learning models, including CNN- and 
+YOLO-based architectures, were trained on smartphone-
+acquired images; the best-performing configuration was 
+deployed within the PowderyComputerVision (PCV) web 
+application to enable real-time diagnosis and severity esti-
+mation. The inference pipeline operates in four sequential 
+stages: (i) image upload or mobile capture; (ii) disease 
+and host classification using YOLOv11m-cls (Ultralyt-
+ics, Santa Barbara, CA, USA); (iii) leaf localization and 
+cropping with YOLOv11n-seg; and (iv) lesion area quan-
+tification via the multichannel segmentation workflow 
+implemented in scikit-image (Walt et al. 2014). System 
+performance was assessed under greenhouse field condi -
+tions through direct comparison with human visual assess-
+ment, using pea powdery mildew as the primary model 
+pathosystem and tomato as a cross-species validation host.
+=== PAGE 3 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 3 of 17    74 
+Fig. 1  Flowchart of the PowderyComputerVision (PCV) system 
+for assessing the severity of powdery mildew in peas and tomatoes, 
+which integrates the capture of images of healthy and diseased plants, 
+the generation of reference datasets for classification and segmenta-
+tion, a semi-automated lesion quantification module, deep learning 
+models based on CNNs (ResNet101, Xception) and YOLOv11 for 
+instance classification and segmentation, and the evaluation phase, 
+model selection, field validation, and usability analysis of the PCV 
+web application
+=== PAGE 4 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 4 of 17
+Study site and plant material
+The study was conducted at the Facultad de Ciencias Agrar-
+ias, Universidad Nacional de Colombia, Bogotá, Colombia 
+(4°38′08.9″ N, 74°05′ 14.5″ W; elevation ≈ 2600 m.a.s.l.). 
+Image data were collected between July and November 
+2024 in three plastic-covered greenhouse structures (G1, 
+G3, and G6), each approximately 100 m in length, located 
+within an active legume and vegetable production system 
+(Fig. S1A). Plant material comprised pea (P. sativum cv. 
+’Santa Isabel’) and tomato (S. lycopersicum cv. ’Tronus RZ 
+F1’) plants exhibiting natural powdery mildew infections at 
+the time of sampling. For reference image acquisition and 
+model development, pea plants were sampled across can-
+opy positions and multiple phenological stages. To improve 
+model robustness and capture disease expression variability, 
+the dataset was expanded to include pea plants at BBCH 
+(Biologische Bundesanstalt, Bundessortenamt and CHemi-
+cal industry—growth stage scale) stages 31–39 and 61–69 
+and tomato plants at BBCH stages 10–19, 31–49, and 71–79, 
+all exhibiting visible symptoms (Fig. S1B-C).
+Powdery mildew was confirmed in the field by the pres-
+ence of white, powdery colonies on leaf surfaces that pro-
+gressed to coalescent lesions on leaflets and pods (Fig. S1D-
+E). Microscopic examination of infected tissue revealed 
+superficial hyaline mycelium, erect conidiophores, and 
+chains of ellipsoid conidia consistent with Oidium spp., 
+for both hosts (pea and tomato) (Fig. S1F), thereby estab-
+lishing a well-defined, single-pathosystem reference for all 
+subsequent analyses. Microscopic confirmation in this study 
+was restricted to the pre-sampling phase, aimed at estab -
+lishing the identity of the causal agent (Oidium spp.) but 
+not implemented as a validation for imaging labeling for 
+training models.
+Segmentation‑based reference for severity 
+estimation
+Reference image acquisition for powdery mildew severity 
+estimation
+A reference image dataset was assembled using a stratified, 
+grid-based systematic sampling design. Forty pea plants 
+(P. sativum cv. ’Santa Isabel’) exhibiting natural powdery 
+mildew infection were selected in greenhouse G6 (Annex 
+1, Facultad de Ciencias Agrarias, Universidad Nacional de 
+Colombia, Bogotá (4°35′27.3″ N, 74°04′51.1″ W, Fig. S1B-
+C). From each plant, one leaf was sampled from the lower, 
+middle, and upper canopy thirds across two consecutive 
+weeks, yielding a theoretical maximum of 240 leaves; a total 
+of 237 images were used, since 1 plant was lost during the 
+second week of the experiment, spanning a wide range of 
+infection severity. This stratified design ensured proportional 
+representation of canopy-dependent variation in disease pro-
+gression and leaf age, consistent with established protocols 
+for high-precision, image-based disease phenotyping (Li 
+et al. 2021; Sapoukhina et al. 2022).
+Leaves were photographed under controlled, diffuse 
+artificial illumination using a Sony α6400 camera (24.2 
+MP; Sony Corporation, Tokyo, Japan) fitted with a 35 
+mm f/1.8 prime lens, at ISO 100 and a native resolution of 
+6000 × 4000 pixels. Images were acquired in RAW format 
+and converted to high-quality 8-bit RGB files prior to pro-
+cessing. The reference dataset (n  = 237 images) exhibited a 
+wide severity range (0.00–98.72%), with a mean of 51.85% 
+(SD = 33.80), a median of 60.41%, and an interquartile range 
+of 19.98–82.46% (Fig. S2). Forty-one images (17.3%) cor -
+responded to leaves with 0% severity, retained to charac -
+terize healthy-tissue baseline features for the segmentation 
+reference.
+Ground truth determination
+A semi-automated, multichannel segmentation procedure 
+was applied to each reference image to generate continu-
+ous percent severity estimates defined as the proportion of 
+total leaflet area exhibiting mildew symptoms providing a 
+reproducible ground truth reference for model training and 
+performance evaluation. This approach substantially reduces 
+the subjectivity inherent in human visual scoring by relying 
+on objective, pixel-level spectral and textural criteria rather 
+than rater perception, enabling consistent severity quantifi-
+cation across the full range of infection levels observed in 
+the dataset.
+Post‑processing and severity calculation
+The segmentation pipeline was implemented in Python 
+(v3.11.4; Python Software Foundation, Wilmington, DE, 
+USA) using OpenCV (v4.8.0; OpenCV Contributors, open 
+source), scikit-image (v0.21.0), and NumPy (v1.25.2). 
+Binary lesion masks were generated from each image, and 
+disease severity was estimated as the ratio of symptomatic 
+pixel area to total leaf area, expressed as a percentage. Pre-
+processing steps included luminance-based leaf isolation in 
+the YCrCb color space, contrast enhancement via CLAHE, 
+and extraction of CIEDE2000 color difference maps and 
+local entropy features. Final lesion boundaries were refined 
+using active-contour fitting and morphological operations 
+including opening, closing, small-object removal, and hole 
+filling to minimize false-positive detections (Osuna-Cabal-
+lero et al. 2023). The resulting continuous severity values 
+served as reference estimates for all subsequent model train-
+ing and performance evaluation.
+=== PAGE 5 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 5 of 17    74 
+Deep learning models and image acquisition
+Field‑like image dataset and labeling
+An RGB image dataset was assembled from pea and tomato 
+leaves under greenhouse conditions using mid-range Android 
+smartphones at different times of day. Of the 15,730 images 
+collected, 8408 met the quality criteria after blurred, overex-
+posed, and occluded images were excluded. A single evaluator, 
+trained to recognize signs and symptoms of powdery mildew 
+in both hosts, assigned the images to four classes: pea healthy, 
+pea powdery mildew, tomato healthy, and tomato powdery 
+mildew. In addition to characterize labeling reliability, a subset 
+of 50 images was independently relabeled by a second trained 
+evaluator; agreement between evaluators was 90% (Cohen’s 
+κ = 0.80), with disagreements concentrated in leaves at very 
+early infection stages. Labeling followed explicit criteria: 
+leaves were assigned to the “powdery mildew” class when dis-
+crete white epiphytic colonies were visible under standardized 
+inspection and to the “healthy” class in their complete absence. 
+We note that this binary classification module is not designed 
+for pre-symptomatic detection: because both the human refer-
+ence and the model operate on visible signs, our sensitivity 
+claims pertain to the reproducibility of severity quantification 
+on symptomatic tissue rather than to the detection of latent or 
+pre-visual infection. Establishing pre-symptomatic detection 
+would require microscopy- or molecular-confirmed ground 
+truth, which we identify as a priority for future work.
+Microscopic examination was not performed for every 
+labeled image. However, both during the initial pre-sampling 
+stage and for image datasets showing low disease severity, 
+representative symptomatic tissues were examined micro-
+scopically to confirm the presence of morphological struc-
+tures consistent with Oidium spp., as described in the Sup-
+plementary Material S1.
+It is important to clarify that this large-scale labeling effort 
+(n = 8408 images) was designed exclusively to train the host- 
+and health-status classification module (ResNet101, Xcep-
+tion, and YOLOv11m-cls), which distinguishes healthy from 
+symptomatic leaves at the whole-image level across both host 
+species. This binary health classification task is methodologi-
+cally independent from the continuous severity quantification 
+task, which relies on the smaller, purpose-built segmenta-
+tion reference dataset (n = 237 images; see “reference image 
+acquisition” section), segmented at the pixel level using the 
+scikit-image library after applying the binary classification 
+model and the leaf segmentation model, for greater accuracy.
+The curated dataset was partitioned into training (70%), 
+validation (15%), and test (15%) subsets with balanced class 
+representation (Table S1). An independent subset of 3200 
+images was further annotated with bounding boxes and 
+pixel-level segmentation masks to support instance-level 
+leaf localization modeling.
+Model training and selection
+Deep learning models were trained for disease classifica -
+tion and localization. Three architectures were evaluated: 
+(i) ResNet101 (He et al. 2016), implemented via torchvision 
+v2.12, Meta Platforms, Menlo Park, CA, USA; (ii) Xception 
+(Chollet, 2017), implemented via timm, open source; and 
+(iii) YOLOv11m-cls (Ultralytics, Santa Barbara, CA, USA), 
+the latter selected for its documented suitability for real-time 
+inference on resource-constrained devices. Model perfor -
+mance was evaluated using test-set accuracy and macro-
+averaged F1-score (Aldakheel et al. 2024; Johri et al. 2024). 
+Hyperparameter configurations are detailed in Tables S2 and 
+S3. The final model selection was based on the best balance 
+between predictive performance, inference speed, and com-
+putational footprint.
+Instance segmentation
+A YOLOv11n-seg instance segmentation model was trained 
+to localize individual leaves against complex greenhouse 
+backgrounds, providing cropped leaf images as input to the 
+downstream severity estimation module (Yang et al. 2023). 
+The model was trained for a maximum of 30 epochs using the 
+hyperparameter configuration detailed in Tables S2 and S3, 
+selected on the basis of validation mAP@50 performance. 
+Model performance was assessed using standard detection 
+and segmentation metrics including precision, recall, and 
+mean average precision at IoU thresholds of 0.50 (mAP@50) 
+and 0.50–0.95 (mAP@50–95) (Miao et al. 2025).
+Integration into the PCV web application 
+and validation
+The selected models were integrated into PowderyCompu-
+terVision (PCV), a web application that enables real-time 
+disease detection and severity assessment. The system pro-
+cesses images uploaded by users through a sequence of steps 
+that includes a multilingual interface (Spanish–English-Por-
+tuguese) displaying the original image, the predicted health 
+status and host species, the leaf detected against complex 
+backgrounds, and the estimated severity and delivers the 
+results directly to mobile devices.
+In addition, qualitative data were assessed using a 5-point 
+Likert scale to evaluate the interface’s usability, the com-
+prehensibility of the results, and its reliability for decision-
+making in the field; the data were collected using an R Shiny 
+app (R v4.x, Shiny v1.8.0, R Foundation for Statistical Com-
+puting, Vienna, Austria) (Fig. S3). The usability of PCV 
+was evaluated by 19 end-users through a 5-item Likert-scale 
+(Fig. S3) questionnaire covering interface intuitiveness (Q1), 
+comprehensibility of diagnostic results (Q2), user trust (Q3), 
+perceived response speed (Q4), and replacement intent (Q5).
+=== PAGE 6 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 6 of 17
+Model performance was evaluated under field con-
+ditions through in situ assessments conducted by 16 
+raters across multiple canopy positions and time points. 
+To facilitate systematic recording of numerical sever -
+ity (0–100%) and structured qualitative descriptions for 
+both approaches, the R Shiny (v1.8.0) application was 
+used as a complement (Fig. S4). Human estimates were 
+compared with segmentation-derived reference values 
+and PCV outputs using the concordance correlation 
+coefficient (CCC) and Bland–Altman analysis to assess 
+agreement and bias (Lin 1989; Park et al. 2026; Wang 
+et al. 2024).
+A linear mixed-effects model (LMM) was fitted to 
+evaluate the drivers of estimation error. The dependent 
+variable was the log-transformed absolute error, defined 
+as log(|Estimated − Ground Truth|+  ε), where ε  = 10⁻⁶, 
+applied to ensure normality of residuals and homosce-
+dasticity of variances. Fixed effects included estimation 
+method (human rater vs. PCV), canopy position (lower, 
+middle, upper), and assessment week, following an 
+approach analogous to that of Johnson et al. (2024). The 
+ground truth severity served as the reference standard 
+rather than a factor level, to avoid variance singularities. 
+The model incorporated a multilevel random-effects struc-
+ture with random intercepts for raters nested within indi-
+vidual plants. Back-transformed coefficients are reported 
+as error ratios (ER = e^β) to facilitate interpretation on 
+the original scale.
+Results
+Segmentation‑based reference for severity 
+estimation
+The multichannel segmentation pipeline generated continu-
+ous and reproducible estimates of powdery mildew severity 
+across the full range of infection levels observed in the data-
+set (Fig.  2). By integrating luminance-based leaf isolation 
+(YCrCb color space), CIEDE2000 color difference mapping, 
+local entropy, and active-contour refinement, the pipeline 
+consistently distinguished symptomatic from healthy tissue 
+across variable illumination conditions. Estimated severity 
+values ranged from 0.00 in early infection leaves to approxi-
+mately 98.72% in heavily colonized leaflets, providing a con-
+tinuous reference distribution well-suited for model training.
+Estimated severity values ranged from 0.00% to 
+98.72% (mean = 51.85%, SD = 33.80; median = 60.41%, 
+IQR = 19.98–82.46%), providing a continuous reference 
+distribution well-suited for model training. The severity-
+range distribution (Fig. S5) was bimodal, with 21.5% of 
+images falling within the 0–10% range and 21.5% within 
+the 80–90% range, together accounting for 43% of the data-
+set, while intermediate ranges (10–50%) were comparatively 
+underrepresented (18.9% combined). Figure 2 illustrates the 
+segmentation workflow applied to a representative pea leaf 
+at an intermediate severity level (57.06%); the full range of 
+severity levels is illustrated in Fig. S5.
+Fig. 2  Representative output of the interactive Python-based multi-
+channel segmentation pipeline applied to a powdery mildew-infected 
+pea leaf (estimated severity, 57.06%). The panels show the following: 
+A original RGB image; B binary leaf mask obtained by luminance 
+thresholding on the Y channel in YCrCb space; C candidate lesion 
+seed mask generated from the joint thresholding of contrast-enhanced 
+lightness, low saturation, CIEDE2000 color difference, and local 
+entropy; D ΔE (Delta E) (CIEDE2000) map relative to the median 
+healthy-tissue reference in CIELAB space; E final binary mildew 
+segmentation after morphological opening, closing, small-object 
+removal, and hole filling; and F final overlay with lesion contours 
+superimposed on the leaf image and the estimated diseased area per -
+centage. Representative segmentation outputs spanning five sever -
+ity levels, from early to advanced infection stages, are provided in 
+Fig. S5
+=== PAGE 7 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 7 of 17    74 
+DL model performance for disease detection 
+and severity estimation
+Table 1 summarizes classification performance and com-
+putational efficiency for the CNN- and YOLO-based archi-
+tectures evaluated on the test set, including test accuracy, 
+macro-averaged F1-score, CO₂ emissions per training epoch, 
+training time per epoch, best validation accuracy, and model 
+weight size. Among the CNN architectures, Xception and 
+ResNet101 achieved similar classification performance (test 
+accuracy: 0.9597 and 0.9533, respectively), with comparable 
+per-epoch emissions (20.8 and 21.1 g CO₂-eq) and training 
+times of approximately 4600–4700 s per epoch. In contrast, 
+YOLOv11m-cls attained the highest test accuracy (0.9683) 
+and an equivalent macro F1-score, at substantially lower 
+computational cost requiring only 398 s per epoch and emit-
+ting 7.0 g CO₂ -eq while also producing the most compact 
+model weights (20.4 MB).
+Together, these results indicate that YOLOv11m-cls offers 
+the most favorable balance among classification accuracy, 
+training efficiency, and carbon footprint, whereas Xception 
+and ResNet101 represent competitive alternatives within 
+the CNN family. At the class level, all three architectures 
+achieved high class-specific sensitivity and specificity; most 
+misclassifications occurred between the healthy and diseased 
+pea classes rather than between host species (Fig. S6).
+In Xception and ResNet101 (Fig.  3A, B), the validation 
+accuracy remained close to the training accuracy (differ -
+ences < 0.04 in the final epoch), with validation losses simi-
+lar to or slightly higher than the training losses, indicating 
+no significant overfitting. In YOLO11m-cls (Fig. 3C), ACC 
+top1 converged around 0.96–0.97 after epoch 20, and the 
+validation loss dropped below 0.1, remaining within the 
+range of the training loss and showing no evidence of over-
+fitting or systematic estimation biases. To assess reproduc-
+ibility, a second independent training run with identical 
+hyperparameters and dataset was conducted; both models 
+showed consistent convergence patterns in loss reduction 
+and Top-1/Top-5 accuracy, with only minor epoch-to-epoch 
+differences in convergence speed, confirming the overall sta-
+bility and reliability of the YOLO11m-cls training procedure 
+(Fig. S7 A-F).
+A YOLOv11n-seg instance segmentation model was 
+trained for 10 epochs to mitigate background noise and sup-
+port severity estimation under heterogeneous field condi-
+tions, where direct classification of full images was prone to 
+false activations on non-target objects. As shown in Fig. 4A 
+and B, both box loss and segmentation loss decreased con-
+sistently across all epochs, with validation loss converging 
+below training loss by epoch 10 (box ≈ 0.19; segmentation 
+≈ 0.29), indicating effective generalization without overfit-
+ting. Precision and recall for both bounding-box (Fig.  4C, 
+Fig. S8A) and mask predictions (Fig.  4D) exceeded 0.990 
+from epoch 3 onward, with recall recovering from ≈ 0.935 
+at epoch 1, reflecting rapid adaptation to lesion instance 
+boundaries. Detection and segmentation quality (Fig. 4E, F; 
+Fig. S8B) remained high, with box mAP@50 > 0.990 across 
+all epochs and mAP@50–95 improving from 0.845 to 0.981 
+(boxes) and 0.975 (masks), evidencing progressive refine-
+ment of spatial localization.
+The 10-epoch run on CPU only (Intel i9-14,900, no GPU) 
+took 35.9 min (≈ 215 s/epoch), consuming 37.4 W h and 
+emitting 9.70 g CO₂-eq in total (0.97 g CO₂ -eq/epoch), the 
+lowest per-epoch footprint among all architectures evaluated. 
+Robustness of the segmentation model was further assessed 
+by repeating the training under identical conditions; the sec-
+ond run reproduced the overall loss trajectories, precision/
+recall patterns, and mAP metrics, with slight differences in 
+the number of epochs required for full convergence, support-
+ing the tenability and transparency of the YOLOv11n-seg 
+results (Fig. S9).
+Integration into the PCV web application 
+and validation
+Comparison between PCV and human assessment
+Under field conditions, PCV demonstrated substantially 
+higher agreement with the segmentation-derived reference 
+than did human raters. The CCC between PCV and the ref-
+erence was 0.952, compared with 0.513 for human raters 
+(Fig. 5, Table 2), indicating markedly more consistent auto-
+mated estimation. The GT-PCV comparison yielded a MAE 
+of 2.82% and RMSE of 10.35%, versus 24.16% and 33.19% 
+Table 1  Performance and computational efficiency of CNN and 
+YOLO classification models on the test set (accuracy, macro-F1, CO₂ 
+emissions and training time per epoch, best validation accuracy, and 
+model size). *The confusion matrices used to compute test accuracy 
+and macro-averaged F1 for the main models are provided as supple-
+mentary material (Fig. S6 A-B)
+Model Accuracy (test)* F1 (macro test)* CO₂ emissions per 
+epoch (g CO₂-eq)
+Training time per 
+epoch (s)
+Best validation 
+accuracy
+Model weight 
+size
+ResNet101 0.9533 0.9533 21.1 4694 0.9619 94.4
+Xception 0.9597 0.9596 20.8 4614 0.9603 83.6
+YOLOv11m-cls 0.9683 0.9683 7.0 398 0.9683 20.4
+=== PAGE 8 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 8 of 17
+Fig. 3  Accuracy and loss curves for training and validation for 
+ResNet101 A, Xception B, and YOLO11m-cls C. The left subplot 
+shows training accuracy (Train ACC) and validation accuracy (Val 
+ACC), while the right subplot shows training loss (Train Loss) and 
+validation loss (Val Loss) as a function of the number of epochs. All 
+models were trained using early stopping (3-epoch patience)
+=== PAGE 9 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 9 of 17    74 
+Fig. 4  Training dynamics of YOLOv11n-seg over 10 epochs: loss 
+components, precision, recall, and mean average precision for 
+bounding-box and mask predictions. A Box loss and B segmentation 
+loss for training and validation sets. C Box-level and D mask-level 
+precision and recall. E Box mAP@50 and mAP@50–95; F mask 
+mAP@50 and mAP@50–95. All metrics are reported per epoch on 
+the validation split
+=== PAGE 10 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 10 of 17
+for GT-Human, respectively (Table  2). Although residual 
+variability in absolute agreement was observed at higher 
+severity levels, the automated approach consistently reduced 
+both bias and dispersion relative to human visual estimation.
+The linear mixed-effects model (Table  3) indicated 
+that, after back-transformation from the log scale, 
+human evaluators produced absolute estimation errors 
+280.96 times greater than PCV ( p < 0.0001; 95% CI 
+120.34–655.91). Canopy position was a significant 
+source of estimation error: leaves in the lower and middle 
+canopy exhibited substantially larger errors (ER = 354.89 
+and 120.51, respectively) compared to those in the upper 
+canopy. Assessment week also influenced error magni-
+tude (ER = 4.55 per week), though this effect did not 
+reach statistical significance (p  = 0.132), suggesting that 
+increasing symptom complexity with disease progression 
+may reduce the reliability of visual estimation. Among 
+random effects, rater identity (variance = 1.852) con-
+tributed more to total model uncertainty than individual 
+Fig. 5  Validation of methods for assessing the severity of powdery mildew using metrics from concordance analysis A, Bland–Altman plots 
+comparing severity estimates across different methods B, and processing times C 
+Table 2  Comparison metrics of the methods used for determining the 
+differences among severity estimation and processing time
+Measure Comparison Precision (ρ) MAE RMSE SD
+Severity (%) GT—PCV 0.9531 2.82 10.35 10.22
+PCV—Human 0.5914 24.01 32.25 28.24
+GT—Human 0.5290 24.16 33.19 30.16
+Time (s) GT—PCV  − 0.1681 128.00 129.00 22.00
+PCV—Human  − 0.2592 67.00 93.00 66.00
+GT—Human  − 0.0677 82.00 94.00 71.00
+=== PAGE 11 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 11 of 17    74 
+plant variation (variance = 0.844), confirming that inter-
+rater differences are the dominant source of error in 
+human assessment.
+The magnitude and direction of these effects were con-
+sistent with the broader pattern of increasing symptom com-
+plexity across the canopy, as denser foliage and shadow at 
+lower positions introduce additional visual ambiguity that 
+disproportionately affects human raters while the automated 
+system remains unaffected by rater fatigue or perceptual bias 
+(Table 3).
+Deployment and system integration
+The selected YOLOv11m-cls and YOLOv11n-seg models 
+were integrated into the PowderyComputerVision (PCV) 
+web application (Fig.  6A–D), enabling real-time disease 
+detection and percent severity estimation from smartphone-
+acquired images through a multilingual interface (English, 
+Spanish, and Portuguese). The complete inference sequence 
+from image upload to severity output encompasses host and 
+disease classification, leaf localization, and lesion quantifica-
+tion, with per-stage confidence scores and inference times 
+displayed to the user (Fig. 6B).
+Usability evaluation results are summarized in Fig.  7. 
+Box-and-jitter plots (Fig.  7A) indicate that Q1 (interface 
+intuitiveness) and Q2 (comprehensibility of results) achieved 
+the highest median scores with the narrowest interquartile 
+ranges, while Q3 (user trust) and Q4 (perceived response 
+speed) showed wider score distributions, reflecting greater 
+heterogeneity in user perception. Agreement rates across 
+items were 89% for Q1, 84% for Q2, 74% for Q5, 63% 
+for Q4, and 58% for Q3, with only one negative response 
+recorded across all items (User 12, Q4 = 2; Fig.  7B, C). 
+Spearman correlations among items (Fig.  7D) revealed a 
+heterogeneous association structure: significant moderate 
+correlations were observed for Q1–Q2 (ρ  = 0.58), Q3–Q5 
+(ρ = 0.56), Q2–Q4 (ρ = 0.55), Q2–Q5 (ρ = 0.49), and Q4–Q5 
+(ρ = 0.47), while remaining pairs were non-significant. These 
+patterns suggest that willingness to adopt PCV (Q5) inte-
+grates multiple usability dimensions simultaneously, and 
+that user trust (Q3) represents the weakest link in the cur -
+rent usability profile.
+Discussion
+The results of this study demonstrate, for the first time in 
+a controlled greenhouse pathosystem, that an end-to-end 
+computer vision pipeline can consistently outperform 
+trained human raters in quantifying foliar disease severity 
+from smartphone-acquired field images. The system pro-
+duced more stable, reproducible, and scalable estimates 
+than experienced human evaluators, offering a statistically 
+robust improvement over the variability and systematic bias 
+that have long characterized visual scoring while retaining 
+the operational simplicity needed for practical, large-scale 
+deployment.
+Rater variability remains the central limitation of visual 
+disease assessment and a well-recognized barrier to repro-
+ducible severity data in plant pathology (Bock et al. 2022). 
+In this study, human raters showed substantial dispersion 
+around the reference standard, consistent with the docu-
+mented tendency of visual scorers to anchor estimates near 
+perceived midpoints and to diverge at extreme severity lev-
+els. In contrast, the multichannel segmentation approach 
+generated continuous, objective severity estimates across 
+the full infection range, providing a practical and bias-
+reduced reference for model training. This finding supports 
+the growing argument that continuous, pixel-level disease 
+quantification should replace ordinal visual scales as the 
+standard unit of measurement in quantitative plant pathol-
+ogy (Keshavarzi et al. 2025; Shi et al. 2023). While the 
+segmentation pipeline’s performance is sensitive to image 
+acquisition quality particularly illumination uniformity 
+and background complexity (Shafay et al. 2025; Shoaib 
+et al. 2025), its integration within a unified, automated 
+workflow eliminates the need for external calibration tools 
+and promotes reproducibility across datasets, seasons, and 
+locations.
+The reference severity distribution was markedly bimodal 
+(Fig. S5), with the 0–10% and 80–90% ranges together com-
+prising 43% of images and intermediate ranges compara-
+tively underrepresented. This imbalance reflects the natural 
+epidemiology of powdery mildew under the sampled con-
+ditions, where leaves tend to be either recently infected 
+or heavily colonized. Because the segmentation reference 
+Table 3  Mixed linear model 
+(LMM) results for the log-
+transformed absolute error in 
+severity assessment
+Variable Coefficient (β) Std. Error p-value Error ratio (eβ) 95% CI
+Fixed effects
+Intercept −8.843 1.609  < 0.0001 0.0001 [0.00, 0.00]
+Method (human vs. PCV) 5.638 0.433  < 0.0001 280.957 [120.34, 655.91]
+Position (lower vs. Upper) 5.872 0.529  < 0.0001 354.885 [125.88, 1000.47]
+Position (middle vs. upper) 4.792 0.553  < 0.0001 120.508 [42.37, 342.72]
+Time (assessment week) 1.516 1.006 0.132 4.553 [0.63, 32.68]
+=== PAGE 12 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 12 of 17
+operates at the pixel level rather than through class-based 
+learning, the continuous severity estimate is not directly 
+biased by this distribution; however, model agreement 
+showed greater residual dispersion at high severity levels 
+(Fig.  5B), consistent with the reduced representation of 
+intermediate grades. Targeted augmentation of the 30–70% 
+range is therefore expected to further improve calibration in 
+future iterations.
+Fig. 6  Interface and operational workflow of PowderyVision, a multi-
+lingual web application for field-ready powdery mildew detection. A 
+Main screen: features image upload (file/clipboard), “Analyze image” 
+trigger, and a disclaimer on model scope and user responsibility. B 
+Results screen: displays inferred crop, health status, YOLO classifi-
+cation confidence (e.g., pea_powderymildew, 95.22%), leaf segmen-
+tation confidence (91.23%), per-stage inference times (classification, 
+0.743 s; segmentation, 0.173 s), estimated severity (52.99%), and the 
+original image. C Educational reference panel: “Powdery mildew 
+signs outline” offers annotated visual examples of symptom progres-
+sion for result interpretation. D Guided onboarding tutorial (step 1 of 
+4)
+=== PAGE 13 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 13 of 17    74 
+Among the architectures evaluated, YOLOv11m-cls 
+delivered the best overall performance achieving the highest 
+test accuracy (0.9683) while requiring 11.7 times less train-
+ing time and emitting 66% fewer CO₂-eq per epoch than the 
+CNN alternatives a finding that reinforces the practical case 
+for YOLO as the backbone of field-deployable plant disease 
+models (Feng et al. 2022; Keshavarzi et al. 2025). More 
+importantly, the pipeline’s performance remained robust 
+across heterogeneous field conditions, including variation 
+in illumination, canopy density, and symptom expression 
+stage, confirming that the training dataset captured sufficient 
+environmental variability to generalize beyond controlled 
+acquisition settings. The integration of disease classification 
+and leaf segmentation within a single inference workflow is 
+a relevant methodological contribution: it enables simultane-
+ous host identification and severity estimation from a single 
+image input, eliminating the multi-step manual preprocess-
+ing that has limited previous approaches (Keceli et al. 2022). 
+The central quantitative finding that PCV achieved a CCC of 
+0.952 against the reference, compared with 0.513 for trained 
+human raters, and that the LMM confirmed human evalu-
+ators produced errors nearly 281-fold larger reinforces the 
+Fig. 7  User experience evaluation of the PCV system (n = 19). A 
+Box-and-jitter plot of score distributions per questionnaire item; 
+observations are color-coded by Likert category and superimposed 
+on the box plots. B Heatmap of individual rater scores (rows, users 
+1–19; columns, questionnaire items). The color scale ranges from 
+red (1 = strongly disagree) to dark green (5 = strongly agree). C Zero-
+centered diverging stacked bar chart of Likert responses. Left and 
+right bars represent negative/neutral and positive responses, respec-
+tively; endpoint percentages denote total disagreement and agreement 
+rates. D Upper-triangle Spearman rank correlation matrix (ρ). Red 
+crosses (✕) denote statistically non-significant correlations (α = 0.05; 
+p > 0.05)
+=== PAGE 14 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 14 of 17
+well-documented limitations of visual estimation and estab-
+lishes a compelling case for automated approaches in routine 
+disease monitoring (Bock et al. 2022).
+The central gap motivating this study, which is the 
+absence of a validated, end-to-end computer vision pipe-
+line benchmarked against human raters under realistic field 
+conditions, is directly addressed by the results of the PCV 
+validation. The automated system achieved a CCC of 0.952 
+against the segmentation-derived reference, compared with 
+0.513 for trained human evaluators, and the linear mixed-
+effects model confirmed that human raters produced absolute 
+estimation errors 280.96 times greater than PCV (p < 0.0001; 
+95% CI 120.34–655.91). The relatively high bias-correction 
+factor (Cb) in the GT-PCV comparison further indicates that 
+this agreement reflects genuine scale alignment rather than 
+spurious linear correlation a distinction that is particularly 
+relevant for severity data used as inputs to epidemiological 
+models or resistance screening programs (Lee et al. 2025). 
+Although residual bias and the width of Bland Altman 
+agreement limits confirm that PCV does not yet fully sub -
+stitute the digital segmentation reference in absolute terms, 
+it constitutes a substantially more accurate, consistent, and 
+scalable alternative to visual scoring, particularly in high-
+throughput monitoring contexts where rater availability and 
+inter-rater consistency are limiting factors (Bock et al. 2022; 
+Lee et al. 2021).
+The canopy position and temporal effects identified by 
+the LMM provide additional mechanistic insight into why 
+human assessment fails under field conditions. Errors were 
+354- and 120-fold greater in the lower and middle canopy, 
+respectively, relative to the upper canopy positions where 
+shadow gradients, overlapping foliage, and symptom coales-
+cence increase perceptual ambiguity for human raters but do 
+not affect the pixel-level consistency of the automated pipe-
+line. These findings reinforce that the limitations of visual 
+assessment are not merely a matter of rater training or expe-
+rience, but are structurally tied to the perceptual demands 
+imposed by variable field environments (Bock et al. 2022; 
+Johnson et al. 2024), a problem that image-based quantifica-
+tion resolves by design.
+Beyond technical accuracy, the usability evaluation 
+revealed that PCV has successfully addressed the initial 
+adoption barrier: interface intuitiveness (Q1, 89% agree-
+ment) and result comprehensibility (Q2, 84%) were rated 
+favorably across all user profiles. However, user trust (Q3, 
+58%) and perceived response speed (Q4, 63%) showed 
+greater heterogeneity, and the Spearman correlation struc -
+ture confirmed that willingness to replace traditional meth-
+ods (Q5) is jointly predicted by Q2, Q3, and Q4 simultane-
+ously indicating that adoption is a multidimensional process 
+that cannot be resolved through interface design alone 
+(Aronés et al. 2025; Minhans et al. 2025; Wang and Dong 
+2023). Strengthening perceived reliability through in-field 
+demonstrations and longitudinal performance tracking will 
+therefore be as critical as model improvement for achieving 
+broad operational uptake of PCV as a field diagnostic tool.
+The severity estimates generated by PCV and by the 
+segmentation-based reference correspond to assessments 
+of individual leaves. However, disease severity often needs 
+to be interpreted across multiple spatial scales, ranging 
+from individual organs to entire plants, plots, and fields, 
+and extrapolating leaf-level estimates to these broader scales 
+remains a recognized challenge in sensor-based automated 
+disease quantification (Bock et al. 2020; Rezaei et al. 2026). 
+The stratified, grid-based canopy sampling design imple -
+mented during the construction of the reference dataset (see 
+Methods) was intended to ensure representative coverage of 
+disease variability within the plant associated with canopy 
+position, rather than to support formal spatial statistical 
+analysis. Consequently, PCV currently characterizes disease 
+distribution only descriptively across canopy thirds (verti-
+cal dimension) and sampling points (horizontal dimension), 
+without a validated spatial algorithm linking these meas-
+urements to a single field-scale severity value. Extending 
+single-leaf estimates to a statistically weighted, whole-field 
+severity index for example, by incorporating leaf area index, 
+canopy vegetation density, or plant-level infection frequency 
+represents an important direction for future development, in 
+line with recent work on multiscale integration in automated 
+severity assessment (Rezaei et al. 2026). We explicitly rec-
+ognize this leaf-to-field aggregation gap as a current limita-
+tion of the PCV system.
+Despite its high agreement with the segmentation-derived 
+reference (CCC = 0.952) and its substantial reduction in esti-
+mation error relative to human raters, PCV is best conceived 
+as a first-line, expert-assisted screening tool rather than a 
+full substitute for agronomic judgment. Deep learning-based 
+image diagnostics offer clear advantages in efficiency, objec-
+tivity, and standardization, but recent systematic reviews 
+report significant performance gaps between laboratory con-
+ditions (95–99% accuracy) and field deployment (70–85% 
+accuracy), driven by weather and illumination variability, 
+background noise, and occlusion (Shafay et al. 2025). Simi-
+larly, Nyawose et al. (2025) emphasize that persistent limita-
+tions in generalizability and real-world robustness constrain 
+the reliability of automated diagnostic tools under complex 
+field conditions. Beyond these environmental constraints, 
+automated systems such as PCV remain limited in recog-
+nizing rare or previously unseen disease presentations not 
+represented in the training dataset and cannot yet replicate 
+the comprehensive agronomic judgment that integrates 
+crop history, management practices, and contextual field 
+knowledge into a diagnostic decision. These findings sup-
+port a hybrid deployment model in which PCV performs 
+rapid initial detection and severity triage, while ambiguous, 
+atypical, rare, or high-stakes cases are escalated to expert 
+=== PAGE 15 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 15 of 17    74 
+confirmation, consistent with the comparatively lower user-
+trust scores (Q3) observed in the present usability evaluation 
+relative to other dimensions.
+In operational terms, this positions PCV within an intelli-
+gent-imaging workflow in which the system performs rapid 
+initial screening and early-warning severity triage, and final 
+diagnostic decisions particularly for rare, atypical, or high-
+stakes cases remain subject to expert review. This division of 
+labor leverages the throughput and standardization of auto-
+mated imaging while preserving the contextual agronomic 
+judgment that only human experts currently provide.
+The proposed four-stage YOLO-driven pipeline encom-
+passing semi-automated reference generation, host and 
+disease classification, leaf segmentation, and pixel-level 
+severity quantification provides a validated, reproducible 
+alternative to visual scoring that outperforms trained human 
+raters under realistic field conditions and operates in real 
+time via a smartphone-accessible web application. These 
+results establish a transferable framework for image-based 
+disease phenotyping applicable across diverse crop-pathogen 
+systems, with direct relevance to quantitative epidemiology 
+and precision disease management. Current limitations 
+include a restricted range of host species, geographic envi-
+ronments, and end-user profiles; future work should there-
+fore prioritize multi-environment validation, expansion of 
+training datasets across broader disease spectra, and targeted 
+improvements to user trust and interface reliability to sup-
+port large-scale operational deployment.
+Supplementary Information The online version contains supplemen-
+tary material available at https:// doi. org/ 10. 1007/ s40858- 026- 00845-1.
+Acknowledgements This work was developed at the Laboratorio de 
+Agrocomputación y Análisis Epidemiológico, Universidad Nacional 
+de Colombia, Bogotá. Field images were acquired in greenhouse 
+crops associated with the Circular Economy Project of the Facul-
+tad de Ciencias Agrarias. The authors thank Professors Helber Bal-
+aguera, Rodrigo Gil Castañeda, and Nicolás Duarte Cano, as well 
+as the staff of the Biocampos project responsible for maintaining 
+the greenhouse production systems, and the students of the Inte-
+grated Disease Management course for their support during field 
+data collection.
+Author contribution Conceptualization: J.E.F.R. and J.G.R.G., meth-
+odology: J.E.F.R. and J.G.R.G., investigation: J.E.F.R, W.F.C.U., 
+V.H.A. and J.G.R.G., statistical analysis: W.F.C.U.; writing—original 
+draft preparation: J.E.F.R, W.F.C.U., V.H.A. and J.G.R.G.;.writing—
+review and editing: E.M.D.P.; supervision: E.M.D.P. All authors have 
+read and agreed to the published version of the manuscript.
+Funding Open Access funding provided by Colombia Consortium.
+Data availability The image dataset, trained model weights, and appli-
+cation source code generated and used in this study are publicly availa-
+ble at [PowderyComputerVision] repository, [https:// doi. org/ 10. 57967/ 
+hf/ 8251]. The PCV application can be accessed and tested at: https://  
+huggi ngface. co/ spaces/ jf- flore sriera/ powde ryvis ion7.
+Declarations 
+Competing of interest The authors declare no competing interests.
+Open Access This article is licensed under a Creative Commons Attri-
+bution 4.0 International License, which permits use, sharing, adapta-
+tion, distribution and reproduction in any medium or format, as long 
+as you give appropriate credit to the original author(s) and the source, 
+provide a link to the Creative Commons licence, and indicate if changes 
+were made. The images or other third party material in this article are 
+included in the article’s Creative Commons licence, unless indicated 
+otherwise in a credit line to the material. If material is not included in 
+the article’s Creative Commons licence and your intended use is not 
+permitted by statutory regulation or exceeds the permitted use, you will 
+need to obtain permission directly from the copyright holder. To view a 
+copy of this licence, visit http://creativecommons.org/licenses/by/4.0/.
+References
+Aldakheel EA, Zakariah M, Alabdalall AH (2024) Detection and iden-
+tification of plant leaf diseases using YOLOv4. Front Plant Sci 15. 
+https:// doi. org/ 10. 3389/ fpls. 2024. 13559 41
+Aronés E, Espinal J, Salas C (2025) App2: software solution for apple 
+leaf disease detection based on deep learning (CNN+SVM). Front 
+Artif Intell 8. https:// doi. org/ 10. 3389/ frai. 2025. 16488 67
+Bhandari M, Shahi TB, Neupane A, Walsh KB (2023) BotanicX-AI: 
+identification of tomato leaf diseases using an explanation-driven 
+deep-learning model. J Imaging 9. https:// doi. org/ 10. 3390/ jimag 
+ing90 20053
+Bock CH, Barbedo JGA, Del Ponte EM, Chiang K-S, Bohnenkamp 
+D, Mahlein A-K (2020) From visual estimates to fully automated 
+sensor-based measurements of plant disease severity: status and 
+challenges for improving accuracy. Phytopathol Res 2:9. https:// 
+doi. org/ 10. 1186/ s42483- 020- 00049-8 
+Bock CH, Chiang K-S, Del Ponte EM (2022) Plant disease severity 
+estimated visually: a century of research, best practices, and 
+opportunities for improving methods and practices to maximize 
+accuracy. Trop Plant Pathol 47:25–42. https:// doi. org/ 10. 1007/ 
+s40858- 021- 00439-z
+Chollet F (2017) Xception: deep learning with depthwise separable 
+convolutions. In: 2017 IEEE Conference on Computer Vision and 
+Pattern Recognition (CVPR), Honolulu, HI, USA, pp 1800–1807. 
+https:// doi. org/ 10. 1109/ CVPR. 2017. 195
+Del Ponte EM (2023) R for Plant Disease Epidemiology (R4PDE). 
+https:// r4pde. net/. Accessed 01 Aug 2026
+Devi J, Mishra GP, Sagar V, Kaswan V, Dubey RK, Singh PM, Sharma 
+SK, Behera TK (2022) Gene-based resistance to erysiphe spe-
+cies causing powdery mildew disease in peas (Pisum sativum L.). 
+Genes 13:316. https:// doi. org/ 10. 3390/ genes 13020 316
+Durán P, Reinstädler A, Rajakrut AL, Hashimoto M, Garrido-Oter R, 
+Schulze-Lefert, Panstruga R (2021) A fungal powdery mildew 
+pathogen induces extensive local and marginal systemic changes 
+in the Arabidopsis thaliana microbiota. Environ Microbiol 
+23:6292–6308. https:// doi. org/ 10. 1111/ 1462- 2920. 15768
+Feng Z-H, Wang L-Y, Yang Z-Q, Zhang Y-Y, Xiao L, Song L, He L, 
+Duan J-Z, Feng W (2022) Hyperspectral monitoring of powdery 
+mildew disease severity in wheat based on machine learning. 
+Front Plant Sci 13. https:// doi. org/ 10. 3389/ fpls. 2022. 828454
+Garg K, Bhugra S, Lall B (2021) Automatic quantification of plant 
+disease from field image data using deep learning, pp 1965–1972. 
+https:// doi. org/ 10. 1109/ WACV4 8630. 2021. 00201 
+=== PAGE 16 ===
+ Tropical Plant Pathology           (2026) 51:74 
+   74  Page 16 of 17
+He K, Zhang X, Ren S, Sun J (2016) Deep residual learning for image 
+recognition. In: Proceedings of the IEEE Conferenceon Computer 
+Vision and Pattern Recognition, pp 770–778. https:// doi. org/ 10. 
+1109/ CVPR. 2016. 90
+Islam MdM, Adil MAA, Talukder MdA, Ahamed MdKU, Uddin MA, 
+Hasan MdK, Sharmin S, Rahman MdM, Debnath SK (2023) 
+DeepCrop: deep learning-based crop disease prediction with 
+web application. J Agric Food Res 14:100764. https:// doi. org/ 10. 
+1016/j. jafr. 2023. 100764
+Janarthan S, Thuseethan S, Rajasegarar S, Yearwood J (2022) 
+P2OP—Plant Pathology on Palms: a deep learning-based 
+mobile solution for in-field plant disease detection. Comput 
+Electron Agric 202:107371. https:// doi. org/ 10. 1016/j. compag. 
+2022. 107371
+Johnson KA, Brannen PM, Chen C, Bock CH (2024) Visual assess-
+ment of phony peach disease: evaluating rater accuracy and 
+reliability. Plant Dis 108:930–940. https:// doi. org/ 10. 1094/  
+PDIS- 11- 22- 2669- RE
+Johri P, Kim S, Dixit K, Sharma P, Kakkar B, Kumar Y, Shafi J, Ijaz 
+MF (2024) Advanced deep transfer learning techniques for effi-
+cient detection of cotton plant diseases. Front Plant Sci 15. https:// 
+doi. org/ 10. 3389/ fpls. 2024. 14411 17
+Kaur R, Mittal U, Wadhawan A, Almogren A, Singla J, Bharany S, 
+Hussen S, Rehman AU, Al-Huqail AA (2025) YOLO-LeafNet: 
+a robust deep learning framework for multispecies plant disease 
+detection with data augmentation. Sci Rep 15:28513. https:// doi. 
+org/ 10. 1038/ s41598- 025- 14021-z
+Keceli AS, Kaya A, Catal C, Tekinerdogan B (2022) Deep learning-
+based multi-task prediction system for plant disease and species 
+detection. Ecol Inform 69:101679. https:// doi. org/ 10. 1016/j. eco-
+inf. 2022. 101679
+Keshavarzi M, Mesarich C, Bailey D, Johnson M, Gupta GS (2025) A 
+review of semantic segmentation methods and their application 
+in apple disease detection. Comput Electron Agric 237:110531. 
+https:// doi. org/ 10. 1016/j. compag. 2025. 110531
+Khan F, Zafar N, Tahir MN, Aqib M, Waheed H, Haroon Z (2023) A 
+mobile-based system for maize plant leaf disease detection and 
+classification using deep learning. Front Plant Sci 14. https:// doi. 
+org/ 10. 3389/ fpls. 2023. 10793 66
+Lee D-Y, Na D-Y, Góngora-Canul C, Baireddy S, Lane B, Cruz AP, 
+Fernández-Campos M, Kleczewski NM, Cruz CD (2021) Con-
+tour-based detection and quantification of tar spot stromata using 
+red-green-blue (RGB) imagery. Front Plant Sci 12:675975. https:// 
+doi. org/ 10. 3389/ fpls. 2021. 675975
+Lee D-Y, Na D-Y, Heo YS, Wang G-L (2025) Digital image quantifica-
+tion of rice sheath blight: optimized segmentation and automatic 
+classification. Agriculture 15:2478. https:// doi. org/ 10. 3390/ agric 
+ultur e1523 2478
+Li D, Quan C, Song Z, Li X, Yu G, Li C, Muhammad A (2021) High-
+throughput plant phenotyping platform (HT3P) as a novel tool for 
+estimating agronomic traits from the lab to the field. Front Bioeng 
+Biotechnol 8:623705. https:// doi. org/ 10. 3389/ fbioe. 2020. 623705
+Lin LI-K (1989) A concordance correlation coefficient to evaluate 
+reproducibility. Biometrics 45:255–268. https:// doi. org/ 10. 2307/ 
+25320 51
+Miao Y, Meng W, Zhou X (2025) SerpensGate-YOLOv8: an enhanced 
+YOLOv8 model for accurate plant disease detection. Front Plant 
+Sci 15. https:// doi. org/ 10. 3389/ fpls. 2024. 15148 32
+Minhans K, Sharma S, Sheikh I, Alhewairini SS, Sayyed R (2025) 
+Artificial intelligence and plant disease management: an agro-
+innovative approach. J Phytopathol 173:e70084. https:// doi. org/ 
+10. 1111/ jph. 70084 
+Neves YF, Eloi ACL, Santos SA, Alfenas RF, Alfenas AC, Badel JL 
+(2024) Standard area diagrams for severity assessment of eucalypt 
+bacterial leaf blight caused by Xanthomonas spp. J Phytopathol 
+172:e13373. https:// doi. org/ 10. 1111/ jph. 13373
+Nyawose T, Maswanganyi RC, Khumalo P (2025) A review on the 
+detection of plant disease using machine learning and deep learn-
+ing approaches. J Imaging, 11(10):326. https:// doi. org/ 10. 3390/ 
+jimag ing11 100326
+Osuna-Caballero S, Olivoto T, Jiménez-Vaquero MA, Rubiales D, Ris-
+pail N (2023) RGB image-based method for phenotyping rust dis-
+ease progress in pea leaves using R. Plant Methods 19:86. https:// 
+doi. org/ 10. 1186/ s13007- 023- 01069-z
+Pandian JA, Kumar VD, Geman O, Hnatic M, Arif M, Kan -
+chanadevi K (2022) Plant disease detection using deep con-
+volutional neural network. Appl Sci 12. https:// doi. org/ 10.  
+3390/ app12 146982
+Park Y-H, Park S, Lee Y-J, Hong Y-J, Ko H-R, Choi I, Kim KD, Jun 
+T-H (2026) Detection of soil-borne pathogens using fine-tuned 
+deep learning models: a case study on the soybean cyst nematode 
+(Heterodera glycines Ichinohe). Plant Pathol J 42:69–80. https:// 
+doi. org/ 10. 5423/ PPJ. OA. 10. 2025. 0146
+Pendam AR, Wadge RM, Thakur SH, Shelke SD (2023) Web-based 
+application for plant leaf disease detection. J Inf Comput Sci 13
+Rezaei M, Diepeveen D, Laga H, Sohel F (2026) Automatic pixel-level 
+annotation for plant disease severity estimation. Comput Electron 
+Agric 241:111316. https:// doi. org/ 10. 1016/j. compag. 2025. 111316 
+Rocha MGDCD, Custodio AADP, Fantin LH, de Oliveira KB, Cam-
+pos HD, Canteri MG, Duarte HDSS (2024) Development and 
+validation of a standard area diagram set to assess corn grey leaf 
+spot severity and foliar fungicide control efficacy. J Phytopathol 
+172:e13311. https:// doi. org/ 10. 1111/ jph. 13311
+Romero-Benavides MP, Moura W de M, Del Ponte EM (2026) Foun-
+dation model-assisted segmentation enables robust field-based 
+severity estimation: a case-study of coffee leaf rust. Plant Pathol 
+75:e7019. https:// bsppj ourna ls. onlin elibr ary. wiley. com/ doi/ full/ 
+10. 1111/ ppa. 70191
+Sapoukhina N, Boureau T, Rousseau D (2022) Plant disease symptom 
+segmentation in chlorophyll fluorescence imaging with a synthetic 
+dataset. Front Plant Sci 13:969205. https:// doi. org/ 10. 3389/ fpls. 
+2022. 969205
+Sembiring A, Away Y, Arnia F, Muharar R (2021) Development of 
+concise convolutional neural network for tomato plant disease 
+classification based on leaf images. J Phys Conf Ser 1845:012009. 
+https:// doi. org/ 10. 1088/ 1742- 6596/ 1845/1/ 012009
+Shafay M, Hassan T, Owais M, Hussain I, Khawaja AG, Seneviratne 
+L, Werghi N (2025) Recent advances in plant disease detection: 
+challenges and opportunities. Plant Methods 21:140. https:// doi.  
+org/ 10. 1186/ s13007- 025- 01450-0
+Shi T, Liu Y, Zheng X, Hu K, Huang H, Lui G, Huang H (2023) Recent 
+advances in plant disease severity assessment using convolu-
+tional neural networks. Sci Rep 13:2336. https:// doi. org/ 10. 1038/ 
+s41598- 023- 29230-7
+Shoaib M, Sadeghi-Niaraki A, Ali F, Hussain I, Khalid S (2025) Lever-
+aging deep learning for plant disease and pest detection: a compre-
+hensive review and future directions. Front Plant Sci 16. https://  
+doi. org/ 10. 3389/ fpls. 2025. 15381 63  
+Soares FD, Rios JA, Debona D, Silva LC, Rodrigues FÁ (2024) A 
+standard area diagram set to estimate the severity of angular leaf 
+spot in the leaflets of common bean: development and validation. 
+J Phytopathol 172:e13442. https:// doi. org/ 10. 1111/ jph. 13442
+Sun X, Li G, Qu P, Xie X, Pan X, Zhang W (2022) Research on plant 
+disease identification based on CNN. Cogn Robot 2:155–163. 
+https:// doi. org/ 10. 1016/j. cogr. 2022. 07. 001
+Upadhyay A, Chandel NS, Singh KP, Chakraborty SK, Nandede BM, 
+Kumar M, Subes A, Upendar K, Salem A, Elbeltagi A (2025) 
+Deep learning and computer vision in plant disease detection: a 
+=== PAGE 17 ===
+Tropical Plant Pathology           (2026) 51:74  
+ Page 17 of 17    74 
+comprehensive review of techniques, models, and trends in preci-
+sion agriculture. Artif Intell Rev 58:92. https:// doi. org/ 10. 1007/ 
+s10462- 024- 11100-x
+Walt Svd, Schönberger JL, Nunez-Iglesias J, Boulogne F, Warner JD, 
+Jager N, Gouillart E, Yu T (2014) scikit-image: image processing 
+in Python. PeerJ 2:e453. https:// doi. org/ 10. 7717/ peerj. 453
+Wang B, Dong H (2023) Research on the farmers’ agricultural digital 
+service use behavior under the rural revitalization strategy—based 
+on the extended technology acceptance model. Front Environ Sci 
+11. https:// doi. org/ 10. 3389/ fenvs. 2023. 11800 72
+Wang Y, Li T, Chen T, Zhang X, Taha MF, Yang N, Mao H, Shi Q 
+(2024) Cucumber downy mildew disease prediction using a CNN-
+LSTM approach. Agriculture 14:1155. https:// doi. org/ 10. 3390/ 
+agric ultur e1407 1155
+Yang T, Zhou S, Xu A, Ye J, Yin J (2023) An approach for plant 
+leaf image segmentation based on YOLOV8 and the Improved 
+DEEPLABV3+. Plants 12:3438. https:// doi. org/ 10. 3390/ plant 
+s1219 3438
+Zang H, Wang C, Zhao Q, Zhang J, Wang J, Zheng G, Li G (2025) 
+Constructing segmentation method for wheat powdery mildew 
+using deep learning. Front Plant Sci 16. https:// doi. org/ 10. 3389/ 
+fpls. 2025. 15242 83
+Publisher's Note Springer Nature remains neutral with regard to 
+jurisdictional claims in published maps and institutional affiliations.

@@ -1,0 +1,457 @@
+=== PAGE 1 ===
+where AL indicates any difference in lightness, t if sample 
+is lighter than standard, - if darker, and AA and LU 
+indicate differences in their positions in the AB diagram. 
+Ls t a nd ard 
+cst a n d ard 
+AL)2 - (AQ2 ] In 
+where AL indicates any difference in lightness, t if sample 
+is lighter than standard, - if darker; AC indicates any 
+difference in chroma, t if sample has a higher chroma than 
+standard, - if lower; and AH indicates any difference in 
+hue. 
+Every solution of the equation for AH is indeterminate with 
+regard to sign but it is convenient to make AH t if the sample 
+lies in an anti-clockwise direction from the standard and - if 
+the sample lies in a clockwise direction from the standard. 
+From this information the nature of any hue difference can be 
+deduced, viz: 
+Hue of Sign of Nature of hue difference 
+Standard AH 
+red t Sample is yellower than standard 
+- Sample is bluer than standard 
+yellow t Sample is greener than standard 
+Sample is redder than standard 
+green + Sample is bluer than standard 
+Sample is yellower than standard 
+blue + Sample is redder than standard 
+Sample is greener than standard 
+- 
+- 
+- 
+U, AA, AB, AC and AH are all in CIELAB units. 
+It should be noted that the CIELAB equation does not 
+give an appreciably better correlation with visual data than 
+that given by ANLAB and it will still be necessary to establish 
+different pass/fail values according to the colour involved and 
+the nature of the colour difference [5]; the ratio between the 
+largest (eg. a yellow sample which is stronger than standard) 
+and the smallest (e.g. a grey sample which is browner than 
+standard) may be greater than 5:l. The Colour Measurement 
+Committee is therefore continuing its search for a means of 
+mitigating the effects of these large variations. 
+A full account of the development of the CIELAB 
+equation and a detailed comparison of the differences between 
+CIELAB and ANLAB has been published [6]. 
+K. McLAREN 
+Chairman, Colour Measurement Committee 
+B. RIGG 
+Secretary , CO lour Measurement Co mmit tee 
+References 
+1. Mchren and Coates, J.S.D.C., 86 (1 970) 368. 
+2. McLaren, J.S.D.C., 87 (1971) 159. 
+3. McLaren & Coates, 88 (1972) 33. 
+4. CIE Colorimetry Committee, J. Opt. SOC. her., 64 
+(1974) 896. 
+5. McLaren, J.S.D.C., 90 (1974) 204. 
+6. McLaren, J.S.D.C., 92 (1976) 338. 
+XIII-The Development of the CIE 1976 (L"a"b") 
+Uniform Colour Space and Colour-difference Formula 
+K. McLAREN 
+Chairman, Colour Measurement Committee 
+When the Society's Colour Measurement Committee was 
+formed in 1963 one of its major objectives was to recommend 
+a single colour-difference formula for use by the UK textile 
+industry. The committee was faced with a bewildering choice 
+of over 20 formulae and it was obvious that the main criterion 
+should be the extent to which the formulae agreed with the 
+visual assessments of textile shade passers. It seemed possible 
+that a study made by Davidson and Friede [l] could provide 
+the answer because although several formulae had been devised 
+since that study, their data permitted these to be included. 
+McLaren did this and also replaced their subjective assessment 
+of the degree of scatter when At? (formula) was plotted against 
+338 JSDC September 1976 
+the number of times the sample was judged acceptable against 
+the relevant standard, %A, by determining correlation 
+coefficients, assuming a linear relationship [2], and goodness- 
+of-fit, assuming a non-linear relationship [3]. 
+Unfortunately, although this permitted every equation to 
+be ranked in order of agreement with visual assessment, the 
+better equations did not differ significantly even at the 10% 
+level. It would therefore have been feasible to select a formula 
+on other grounds, e.g. because it was a CIE Recommendation 
+or had been the most widely used or was the easiest to use. 
+However, it was possible to revert to the preferred criterion of 
+reliability because an investigation similar to that of Davidson 
+and Friede was being carried out by Hatra which was yielding 
+statistically significant results in favour of formulae based on 
+that devised by Adams and Nickerson [4]. When their 
+=== PAGE 2 ===
+investigation was complete, they combined their results for 
+5-95% acceptance with those of Davidson and Friede to give a 
+very comprehensive set of data, viz: 
+31 different colours, 
+775 samplelstandard pairs, 
+8-32 observers, 
+40,000 assessments, 
+20 colour-difference formulae. 
+The correlation coefficients that they found between AE and 
+%A for the most important formulae are given in Table 1, 
+which includes formulae added since their original publication 
+PI. 
+TABLE 1 
+Correlation Coefficients between AE and %A, Combined 
+Davidson and Friede (186) and Hatra (589) Data 
+Formula Correlation coefficient 
+CIE 1976 (L*a*b*) 
+Cube-root (Glasser) 
+Cube-root (Morton) 
+Cube-root (Reilly) 
+Adams- Nickerson 
+Saunderson & Milner 
+NBS 
+FMC-2 
+Macadam Xi-Eta 
+Hunter 
+CIE 1964 
+FMC- 1 
+- 0.672 
+- 0.671 
+- 0.670 
+- 0.666 
+- 0.664 
+- 0.650 
+- 0.640 
+- 0.610 
+- 0.608 
+- 0.605 
+- 0.588 
+- 0.445 
+The Recommendation of ANLAB by the SDC 
+In August 1970, the Colour Measurement Committee 
+recommended that the Adams-Nickerson formula should be 
+used 161. This involves a fifth-degree polynomial equation 
+devised by Judd [7] to quantify the relationship between the 
+Y tristimulus value and the equally spaced Munsell Value scale. 
+The committee were well aware that the use of a much simpler 
+cube-root relationship would actually give a higher correlation 
+coefficient (though not to an extent which would be of 
+practical significance) but chose to recommend the original 
+Adams-Nickerson formula for two reasons: 
+1. there were three different cube-root equations and no 
+grounds for selecting one rather than another; 
+2. the Adams-Nickerson equation was the one most widely 
+used in the UK textile industry and it had been and still is 
+used to define the Grey and Staining Scales used in 
+fastness testing [8]. 
+To minimize the effects of the complicated equation, the 
+Society first published tables for converting X, Y and 2 values 
+to V,, V,, and V, values [9] and later a cube-root version 
+[lo]. The formula and the uniform colour space on which it 
+was based became widely known as ANLAB. 
+The Adoption of ANLAB by IS0 
+At its meeting in October 1971, ISO/TC38/SC1 decided to 
+develop ANLAB as an IS0 Standard but changed the scaling 
+factor of 42 chosen by the Colour Measurement Committee to 
+40 [ll]. 
+The Development of CIELAB by CIE 
+At its meeting in July 1973, the colorimetry committee of the 
+CIE (TC-1.3) decided to develop an entirely new cube-root 
+version of ANLAB and appointed a subcommittee consisting 
+of: 
+Bartleson 
+Brockes 
+Ganz 
+Hunt 
+MacAdam 
+McLaren 
+Nayatani 
+Richter 
+Robertson 
+Wyszecki (Chairman) 
+(USA) 
+(W 
+(USA) 
+(W 
+(USA) 
+(Germany) 
+(Switzerland) 
+(Germany) 
+(Canada) 
+(Canada) 
+to define the uniform colour space and colour-difference 
+formula. Their original proposals, tentatively called the CIE 
+1976 (L* a* b*) space and colour-difference formula, were 
+published in 1974 [12] and ‘particularly aimed at color- 
+imetrists and visual scientists who are not members or 
+consultants of the CIE Colorimetry Committee but who, 
+nevertheless, might like to contribute to the work of the 
+committee’. 
+The Acceptability/Perceptibility Controversy 
+Although the acceptability of a given match against standard is 
+governed primarily by the perceived size of the colour 
+difference, it was probable that the decision could be 
+influenced by other factors as well. For example, if two 
+deliveries of cloth exhibit colour differences against a bright 
+pink standard which are equal in size but one delivery is duller, 
+the other brighter, the former is more likely to be rejected. 
+This is an example of bias, and if ANLAB merely owed its 
+success to its ability to quantify the bias of textile shade 
+passers better than any other equation then the CIE would not 
+be interested in developing it, because other biases could be 
+expected in other industries. The CIE was only interested in 
+quantifying the perceived size, or perceptibility, of colour 
+differences and therefore their proposal included the request 
+that - ‘Future works should be directed to the perceptibility 
+of colour differences instead of the acceptability of colour 
+differences’ - the implication being that, unless CIE (L* a* 
+b*) could be shown to be at least as reliable as any other in 
+this context, it would not be formally adopted by the CIE at 
+the 1975 session. 
+Study of Perceptibility 
+One such study was carried out by Morley, Mum and 
+Billmeyer [13] and was comparable in magnitude with the 
+investigations of Davidson and Friede and of Hatra, viz: 
+19 different colours, 
+555 sample/standard pairs, 
+20 observers, 
+23,000 assessments, 
+11 colour-difference formulae. 
+JSDC September 1976 339 
+ 14784408b, 1976, 9, Downloaded from https://onlinelibrary.wiley.com/doi/10.1111/j.1478-4408.1976.tb03301.x by Capes, Wiley Online Library on [09/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 3 ===
+The observers were asked to assess visually the size of each 
+colour difference and to put each into one of the following six 
+categories: 
+I No difference 
+I1 Just noticeable difference, i.e. no perceptible difference 
+when sample on one or other side of standard but a 
+difference seen when positions reversed 
+111 Noticeable difference 
+IV Fairly large difference 
+V Large difference 
+VI Very large difference, i.e. recognizable from observer's 
+memory of the colour of standard even if standard not 
+available for comparison 
+The absence of bias was confirmed by including among the 
+observers many who had never been involved in making 
+acceptability decisions: analysis of variance showed that their 
+assessments did not differ from the assessments of those who 
+had been involved. 
+The visual assessments were converted into psychological 
+scale values and the correlation coefficients between these and 
+AE values are given in Table 2. 
+TABLE 2 
+Correlation Coefficients between AE and Psychological Scale 
+Values, MMB Data 
+Formula Correlation coefficient 
+ClE 1976 (L*u*b*) 
+Adams-Nickerson (ANLAB) 
+Saunderson-Mlner 
+Schofield 
+CIE 1976 (L*u*v*) 
+Glasser 
+Hunter 
+FMC-2 
+FMC--1 
+NBS 
+CIE 1964 
+0.721 
+0.72 1 
+0.72 1 
+0.717 
+0.706 
+0.684 
+0.684 
+0.677 
+0.669 
+0.63 1 
+0.6 10 
+Table 2 clearly shows that the CIE 1976 
+(L*a*b*) 
+colour-difference equation is one of the most reliable for 
+quantifying the perceived size of colour differences between 
+surface colours, and in September 1975 the CIE Colorimetry 
+Committee formally adopted the space and the colour- 
+difference equation as a CIE Recommendation. (The com- 
+mittee also decided to adopt a modification of its 1964 
+Recommendation to be known as CIE 1976 (L*u*v*) at the 
+same time for use where coloured lights are mixed additively). 
+In 1974, ISO/TC38/SCl decided to develop the CIE 1976 
+(L*a*b*) formula instead of ANLAB if it should become a 
+CIE Recommendation, and, in September 1975, the Colour 
+Measurement Committee decided that it should be used 
+instead of ANLAB as soon as the necessary formalities within 
+the CIE were complete. 
+The CIE 1976 (Lea%*) Uniform Colour Space 
+This is generated by plotting in rectangular co-ordinates the 
+quantities L", a* and b* defined by: 
+L* = 116 (Y/Y,,)In - 16 
+a* = 500 [(X/X, 
+X/X,, Y/Y,, Z/Z, > 0.01 
+- (Y/Y, )'"I 
+b * = 200 [( Y/ Yo )In - (Z/Z, )lo] 
+where X, Y and Z are the tristimulus values of the surface 
+colour and Xo, Yo and Zo are the tristimulus values of the 
+illuminant, Yo = 100. 
+In recommending the adoption of this space in place of 
+ANLAB, the Colour Measurement Committee recognized that, 
+because of its very much wider involvement in colorimetry, 
+the terminology devised by the CIE had to be complex. For 
+the restricted field of surface colours of industrial importance, 
+however, simplification is desirable and therefore the com- 
+mittee recommended that: 
+(a) the asterisks should be omitted as they merely indicate 
+to the informed that the values so marked have been 
+derived from a non-linear transformation of the basic 
+tristimulus values; 
+(b) upper-case letters should be used for a* and b* as 
+lower-case letters are used for chromaticity co-ordinates 
+(x, y) or their derivatives (u, v): a* and b* are, however, 
+derived directly from tristimulus values. 
+It should be noted that for the perfect reflecting diffuser (Y = 
+lOO.OO), L* is also 100.0. However, for a perfect black (Y = 
+0), L* = -16 and this is an inevitable consequence of using a 
+cube-root relationship between L* and Y instead of the 
+fifth-degree polynomial relationshp between V,, and Y. The 
+practical consequence of this is a considerable distortion of 
+CIELAB space whenever X/Xo, Y/Yo or Z/Zo falls to 0.01 
+and in such cases the CIELAB equation must not be used: 
+instead, the original ANLAB equation [6] should be used, but 
+with a scaling factor of 44 instead of 40. 
+The CIE 1976 (L*u*b*) Colourdifference Formula 
+The total difference, MC~E (~*~*b*), between two colours 
+each given in terms of L*a*b* is calculated from: 
+m,*, = [(AL*)' + (AfZ*y + (Ab*)2 1 
+which the committee simplified to: 
+M(CIELAB) = (MIz + (MIz + (W 
+The Splitting of AE Values 
+Because AE is only a measure of the size of a colour 
+difference, it is usually desirable to quantify the nature of the 
+difference as well and the traditional way is to record the 
+components of AE, namely AL, A.4 and aB. These indicate 
+the relative positions in CIELAB space of the sample and the 
+standard, from which some indication of the nature of the 
+difference can be gleaned. For example, if Lsample 
+>&tandard, the sample iS lighter than the standard. It is more 
+difficult, however, to deduce what given values of AA and &? 
+mean. 
+The use of the cylindrical co-ordinates of CIELAB space 
+instead of rectangular co-ordinates is better because the radial 
+component, given by (A2 t B2)s, is a measure of one of the 
+variables of perceived colour which has for many years been 
+340 JSDC September 1976 
+ 14784408b, 1976, 9, Downloaded from https://onlinelibrary.wiley.com/doi/10.1111/j.1478-4408.1976.tb03301.x by Capes, Wiley Online Library on [09/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+
+=== PAGE 4 ===
+called 'saturation'; this variable is qualitatively the same as that 
+termed 'chroma' by Munsell. Unfortunately, however, in the 
+CIE Vocabulary No. 17 published in 1970 saturation and 
+chroma are defined differently, viz: 
+'The attribute of a visual sensation which permits a 
+judgement to be made of (a) the proportion of pure 
+chromatic colour in the total sensation is termed 
+saturation and (b) the amount of pure chromatic 
+colour present irrespective of the amount of 
+achromatic colour is termed chroma'. 
+While neither of these definitions can be said to possess the 
+virtue of clarity, (A2 + Ba)% is a quantification of chroma and 
+is termed by the CIE 'metric chroma'; saturation cannot be 
+quantified in CIELAB space. The appropriate symbol for 
+(A2 t B2)" is therefore C and not S as has been widely 
+used previously [15, 161. 
+The third cylindrical component is the hue angle, H", 
+expressed on a 0-360" scale with the At axis (red) at 0", the 
+,B't axis (yellow) at 90°, the A- axis (green) at 180" and the 
+B- axis (blue) at 270". Cylindrical co-ordinates were in fact 
+used in the very first colour-difference formula, the Nickerson 
+Index of Fading, devised in 1936 [ 171, but they fell into 
+disuse because, whereas AL and AC were in the same units as 
+AE, Al? was in degrees and a given value corresponded to a 
+very much larger colour difference for colours of hi& chroma 
+than for near-achromatic colours. An elegant method of 
+overcoming this weakness was independently developed by 
+Cooper and McLaren [18] and by the authors of the German 
+standard DIN 6174: this was to recognize that, as every colour 
+difference could be split into its components of lightness, 
+chroma and hue differences and that as AE, AL and AC could 
+be calculated in CIELAB units, the difference due to hue 
+could be calculated in the same units from: 
+2 1R Au= [(W2 -(W2 -@c) I 
+The solution of this equation is indeterminate with regard 
+to sign but it is convenient to make AH t if the sample lies in 
+an anti-clockwise direction from the standard and vice versu,.as 
+from this the nature of any colour difference can be deduced. 
+The Differences between CIELAB and ANLAB 
+In order to determine the magnitude of the variations between 
+colour differences calculated using the CIELAB and the 
+ANLAB cobur-difference formulae, data relating to over 1800 
+sample/standard pairs were used, the results being given in 
+Table 3. 
+TABLE 3 
+Variations between Colour Differences Calculated using 
+CIELAB and ANLAB Colour-difference Formulae 
+AECIELAB/mANLAB 40 
+Data No of sample/ Standard 
+standard pairs Mean Deviation 
+D&F 286 1.101 0.025 
+Hatra 5 89 1.076 0.033 
+JPC 169 1.102 0.028 
+KM 289 1.093 0.035 
+MMB 518 1.106 0.028 
+The CIELABlANLAB ratios for the components of AE are 
+not meaningful as in many cases one or other approached 
+zero: the difference CIELAB - ANLAB 40 is, however, 
+meaningful and the minimum and maximum values occurring 
+are given in Table 4. In this table the values for the MMB 
+perceptibility data were ignored as the average size of colour 
+difference (4.7) was much greater than for the acceptability 
+data (ca. 2). 
+TABLE 4 
+Values of Differences in Components of AE Calculated from 
+CIELAB and ANLAB Colourdifference Formulae 
+CIELAB - ANLAB 40 
+Component Min. Max. 
+AL 0 0.7 
+AA 0 1 .o 
+AB 0 1.2 
+AC 0 1.2 
+AH 0 0.5 
+The results in Table 3 show that, on average, AECIELAB 
+values will be 10% larger than AEANLAB 40 values and that 
+the range will be very small: less than 1 % of colour differences 
+will lie outside the range CIELAB 9-1 1% larger than ANLAB 
+40. The results in Table 4 show that in no case does a 
+component of AE have a CIELAB value less than its ANLAB 
+value but it may be significantly larger. 
+In practice, therefore, AE tolerances should be increased 
+by 10% when changing from ANLAB 40 to CIELAB and 
+component tolerances should be re-calculated. 
+References 
+1. Davidson and Friede, J. Opt. SOC. Amer., 43 (1953) 581. 
+2. McLaren, J.S.D.C., 86 (1970) 389. 
+3. Idem, Text. Chem. Colorist, 5 (1973) 160/31. 
+4. Nickerson and Stulz, J. Opt. SOC. Amer., 34 (1944) 550. 
+5. Jaeckel, Appl. Optics, 12 (1973) 1299. 
+6. McLaren and Coates, J.S.D.C., 86 (1970) 368. 
+7.Newhall, Nickerson and Judd, J. Opt. SOC. Amer., 33 
+8. Fastness Tests Co-ordinating Committee, J.S.D.C., 69 
+9. McLaren, ibid., 86 (1970) 354. 
+(1 943) 385. 
+(1953) 404. 
+10. Coates and Rigg, ibid., 89 (1973) 297. 
+11. McLaren and Coates, ibid., 88 (1972) 33. 
+12. CIE Colorimetry Committee, J. Opt. SOC. Amer., 64 
+13. Morley, Munn and Billmeyer, J.S.D.C., 91 (1975) 229. 
+14. McLaren and Rigg, ibid., 92 (1976) 337 
+15. King, J. Textile Inst., 61 (1970) 513. 
+16. Mcbren, J.S.D.C., 90 (1974) 204. 
+17. Nickerson, Text. Research J., 6 (1936) 509. 
+18. Cooper and McLaren, Symposium at Manchester Poly- 
+(1974) 896. 
+technic, October 1973. 
+JSDC September 1976 341 
+ 14784408b, 1976, 9, Downloaded from https://onlinelibrary.wiley.com/doi/10.1111/j.1478-4408.1976.tb03301.x by Capes, Wiley Online Library on [09/11/2026]. See the Terms and Conditions (https://onlinelibrary.wiley.com/terms-and-conditions) on Wiley Online Library for rules of use; OA articles are governed by the applicable Creative Commons License
+

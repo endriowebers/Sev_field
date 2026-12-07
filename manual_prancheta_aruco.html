@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SevField — Manual Técnico da Prancheta de Amostragem & Gabarito ArUco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #059669;
+      --primary-dark: #047857;
+      --primary-light: #10B981;
+      --accent: #2563EB;
+      --dark-bg: #0F172A;
+      --card-bg: #1E293B;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --border: #E2E8F0;
+      --surface: #F8FAFC;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+
+      /* Dynamic Theme Variables for Preview Sheet */
+      --sheet-bg: #6B7280;
+      --sheet-ruler: #FFFFFF;
+      --sheet-label: #FFFFFF;
+      --sheet-cross: rgba(255, 255, 255, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F1F5F9;
+      color: var(--text-main);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Hero Header */
+    header.hero {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+      color: #FFF;
+      padding: 40px 24px 32px;
+      border-bottom: 3px solid var(--primary);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #34D399;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 32px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 12px;
+      color: #FFFFFF;
+    }
+
+    .hero p {
+      color: #94A3B8;
+      font-size: 16px;
+      max-width: 820px;
+      line-height: 1.6;
+    }
+
+    /* Main Grid Layout */
+    .main-layout {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      gap: 32px;
+      margin-top: 32px;
+      margin-bottom: 60px;
+    }
+
+    @media (max-width: 992px) {
+      .main-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: #FFFFFF;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      padding: 24px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+      margin-bottom: 24px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--dark-bg);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Color Mode Switcher Bar */
+    .theme-selector-bar {
+      background: #0F172A;
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .theme-label {
+      color: #94A3B8;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .color-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .color-btn {
+      border: 2px solid transparent;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      color: #FFF;
+    }
+
+    .color-btn.active {
+      border-color: #38BDF8;
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+      transform: scale(1.03);
+    }
+
+    .btn-gray   { background: #64748B; }
+    .btn-dark   { background: #1E293B; }
+    .btn-blue   { background: #2563EB; }
+    .btn-white  { background: #F8FAFC; color: #0F172A; }
+
+    /* Action Buttons */
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #0F172A;
+      color: #FFF;
+    }
+    .btn-secondary:hover {
+      background: #1E293B;
+      transform: translateY(-1px);
+    }
+
+    /* Preview Sheet Presentation (Minimalist, No Grid, No Text Noise) */
+    .preview-container {
+      background: #CBD5E1;
+      padding: 24px;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      overflow-x: auto;
+    }
+
+    .board-sheet {
+      width: 595px;
+      height: 842px; /* Proporção exata A4 (1:1.414) */
+      background: var(--sheet-bg);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 0.25s ease;
+    }
+
+    .sheet-frame {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      border: 1px solid var(--sheet-ruler);
+      pointer-events: none;
+    }
+
+    .sheet-brand-top {
+      position: absolute;
+      top: 26px;
+      left: 130px;
+      right: 130px;
+      text-align: center;
+      font-family: 'Outfit', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      color: var(--sheet-label);
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    /* Marcador ArUco com Zona de Silêncio Branca */
+    .corner-marker {
+      position: absolute;
+      width: 82px;
+      height: 82px;
+      background: #FFFFFF; /* Moldura branca de silêncio para contraste perfeito */
+      padding: 6px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .corner-marker svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .marker-tl { top: 25px; left: 25px; }
+    .marker-tr { top: 25px; right: 25px; }
+    .marker-bl { bottom: 35px; left: 25px; }
+    .marker-br { bottom: 35px; right: 25px; }
+
+    .marker-tag {
+      position: absolute;
+      bottom: -16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 800;
+      color: var(--sheet-label);
+      white-space: nowrap;
+    }
+
+    /* Centro Minimalista (Sem textos, sem gradil) */
+    .center-cross {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 30px;
+      height: 30px;
+      pointer-events: none;
+    }
+
+    .center-cross::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1px;
+      background: var(--sheet-cross);
+    }
+
+    .center-cross::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: var(--sheet-cross);
+    }
+
+    /* Escala Métrica 100 mm Exatos */
+    .ruler-10cm-box {
+      position: absolute;
+      bottom: 35px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .ruler-bar {
+      width: 283.5px; /* 100mm na proporção da visualização */
+      height: 10px;
+      border-bottom: 2px solid var(--sheet-ruler);
+      display: flex;
+      justify-content: space-between;
+      position: relative;
+    }
+
+    .ruler-tick {
+      width: 1px;
+      height: 8px;
+      background: var(--sheet-ruler);
+      position: relative;
+    }
+
+    .ruler-tick.major {
+      height: 12px;
+      width: 1.5px;
+    }
+
+    .ruler-tick-num {
+      position: absolute;
+      top: 13px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 8px;
+      font-weight: 800;
+      color: var(--sheet-label);
+    }
+
+    .ruler-caption {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--sheet-label);
+      margin-top: 15px;
+    }
+
+    /* Coluna Lateral de Instruções */
+    .instruction-step {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .step-number {
+      width: 30px;
+      height: 30px;
+      background: var(--primary);
+      color: #FFF;
+      font-weight: 800;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+    }
+
+    .step-content h4 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--dark-bg);
+      margin-bottom: 3px;
+    }
+
+    .step-content p {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .alert-box {
+      background: #FEF3C7;
+      border-left: 4px solid var(--warning);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      color: #92400E;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .badge-check {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+
+    /* Print Specific Styles */
+    @media print {
+      body {
+        background: transparent;
+        padding: 0;
+        margin: 0;
+      }
+      header.hero, .btn-group, .theme-selector-bar, .main-layout > aside, .card-header, .no-print, .alert-box {
+        display: none !important;
+      }
+      .main-layout {
+        display: block;
+        margin: 0;
+        padding: 0;
+      }
+      .card {
+        border: none;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+      }
+      .preview-container {
+        background: transparent;
+        padding: 0;
+      }
+      .board-sheet {
+        box-shadow: none;
+        width: 100vw;
+        height: 100vh;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Hero Header -->
+  <header class="hero">
+    <div class="container">
+      <div class="hero-badge">SevField • Metodologia Científica de Campo</div>
+      <h1>Manual Técnico da Prancheta & Gabarito ArUco</h1>
+      <p>
+        Gabarito de impressão de alta precisão métrica para fenotipagem e avaliação de severidade foliar <em>in situ</em>. 
+        Padronizado com marcadores OpenCV DICT_4X4_50 e escala calibrada para compensação de perspectiva e distorção óptica.
+      </p>
+    </div>
+  </header>
+
+  <div class="container">
+    <div class="main-layout">
+
+      <!-- Left Column: Printable Sheet Preview & Download Buttons -->
+      <main>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">
+              <span>📐</span>
+              Gabarito Limpo da Prancheta (Escala Real A4)
+            </div>
+            <span class="badge-check">Padronizado: DICT_4X4_50</span>
+          </div>
+
+          <!-- Color Mode Selector Bar -->
+          <div class="theme-selector-bar no-print">
+            <span class="theme-label">Cor de Fundo:</span>
+            <div class="color-pills">
+              <button class="color-btn btn-gray active" onclick="setTheme('gray', this)">
+                <span>Cinza 18% (Campo)</span>
+              </button>
+              <button class="color-btn btn-dark" onclick="setTheme('dark', this)">
+                <span>Grafite Escuro</span>
+              </button>
+              <button class="color-btn btn-blue" onclick="setTheme('blue', this)">
+                <span>Azul Cromático</span>
+              </button>
+              <button class="color-btn btn-white" onclick="setTheme('white', this)">
+                <span>Branco Técnico</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="btn-group no-print">
+            <button class="btn btn-primary" id="btnDownloadPNG" onclick="downloadBoardPNG()">
+              <span>📥 Baixar Imagem da Prancheta (PNG 300 DPI)</span>
+            </button>
+            <button class="btn btn-secondary" onclick="window.print()">
+              <span>🖨️ Imprimir Diretamente em Escala 1:1</span>
+            </button>
+          </div>
+
+          <div class="alert-box no-print">
+            <strong>💡 Por que o Cinza 18% ou Grafite Escuro no Campo?</strong> O papel branco clássico reflete luz solar intensa (gerando estouro de brancos no sensor) e mancha com poeira/argila vermelha. O fundo Cinza Neutro 18% ou Grafite Escuro disfarça sujeiras e mantém contraste foliar estável para o algoritmo de severidade.
+          </div>
+
+          <!-- Printable Sheet Representation -->
+          <div class="preview-container">
+            <div class="board-sheet" id="boardSheetElement">
+              <div class="sheet-frame"></div>
+
+              <!-- Top Discrete Brand -->
+              <div class="sheet-brand-top">SevField • Calibração Ortogonal & Escala Métrica</div>
+
+              <!-- ArUco Marker #1 (TL: ID 0) -->
+              <div class="corner-marker marker-tl">
+                <svg viewBox="0 0 6 6" shape-rendering="crispEdges">
+                  <rect width="6" height="6" fill="#000000" />
+                  <rect x="1" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="2" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="3" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="3" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="4" width="1" height="1" fill="#FFFFFF" />
+                </svg>
+                <span class="marker-tag">#1 [ID 0]</span>
+              </div>
+
+              <!-- ArUco Marker #2 (TR: ID 1) -->
+              <div class="corner-marker marker-tr">
+                <svg viewBox="0 0 6 6" shape-rendering="crispEdges">
+                  <rect width="6" height="6" fill="#000000" />
+                  <rect x="1" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="2" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="1" y="3" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="3" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="1" y="4" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="4" width="1" height="1" fill="#FFFFFF" />
+                </svg>
+                <span class="marker-tag">#2 [ID 1]</span>
+              </div>
+
+              <!-- Central Clean Placement Cross (Sem textos poluentes, sem gradil) -->
+              <div class="center-cross"></div>
+
+              <!-- ArUco Marker #3 (BL: ID 2) -->
+              <div class="corner-marker marker-bl">
+                <svg viewBox="0 0 6 6" shape-rendering="crispEdges">
+                  <rect width="6" height="6" fill="#000000" />
+                  <rect x="3" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="3" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="1" y="4" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="2" y="4" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="4" width="1" height="1" fill="#FFFFFF" />
+                </svg>
+                <span class="marker-tag">#3 [ID 2]</span>
+              </div>
+
+              <!-- ArUco Marker #4 (BR: ID 3) -->
+              <div class="corner-marker marker-br">
+                <svg viewBox="0 0 6 6" shape-rendering="crispEdges">
+                  <rect width="6" height="6" fill="#000000" />
+                  <rect x="1" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="1" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="1" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="4" y="2" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="2" y="3" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="2" y="4" width="1" height="1" fill="#FFFFFF" />
+                  <rect x="3" y="4" width="1" height="1" fill="#FFFFFF" />
+                </svg>
+                <span class="marker-tag">#4 [ID 3]</span>
+              </div>
+
+              <!-- Bottom 100mm / 10cm Metric Ruler -->
+              <div class="ruler-10cm-box">
+                <div class="ruler-bar">
+                  <div class="ruler-tick major"><span class="ruler-tick-num">0</span></div>
+                  <div class="ruler-tick"></div>
+                  <div class="ruler-tick"><span class="ruler-tick-num">2</span></div>
+                  <div class="ruler-tick"></div>
+                  <div class="ruler-tick"><span class="ruler-tick-num">4</span></div>
+                  <div class="ruler-tick major"><span class="ruler-tick-num">5cm</span></div>
+                  <div class="ruler-tick"><span class="ruler-tick-num">6</span></div>
+                  <div class="ruler-tick"></div>
+                  <div class="ruler-tick"><span class="ruler-tick-num">8</span></div>
+                  <div class="ruler-tick"></div>
+                  <div class="ruler-tick major"><span class="ruler-tick-num">10cm</span></div>
+                </div>
+                <div class="ruler-caption">ESCALA MÉTRICA 100 mm EXATOS (PADRÃO 1:1)</div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Column: Protocol & Field Instructions -->
+      <aside>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📋 Protocolo Operacional</div>
+          </div>
+
+          <div class="instruction-step">
+            <div class="step-number">1</div>
+            <div class="step-content">
+              <h4>Montagem da Prancheta</h4>
+              <p>
+                Imprima o gabarito em escala real (100%) em papel fosco ou vinil adesivo e fixe sobre uma prancheta de PVC ou acrílico rígido.
+              </p>
+            </div>
+          </div>
+
+          <div class="instruction-step">
+            <div class="step-number">2</div>
+            <div class="step-content">
+              <h4>Amostragem In Situ</h4>
+              <p>
+                Deslize a prancheta por trás da folha presa na haste. A folha fica repousada no centro. Nunca cubra os 4 marcadores com os dedos.
+              </p>
+            </div>
+          </div>
+
+          <div class="instruction-step">
+            <div class="step-number">3</div>
+            <div class="step-content">
+              <h4>Nível Óptico pelo ArUco</h4>
+              <p>
+                Mesmo com a folha inclinada na planta (ex: 45°), aponte a câmera perpendicular à prancheta. O indicador ótico ficará verde e liberará a captura.
+              </p>
+            </div>
+          </div>
+
+          <div class="instruction-step">
+            <div class="step-number">4</div>
+            <div class="step-content">
+              <h4>Trabalho em Equipe</h4>
+              <p>
+                Vários avaliadores podem usar pranchetas idênticas em diferentes blocos. No final, sincronize via JSON ou Google Drive sem sobreposição de fotos.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔬 Especificações ArUco</div>
+          </div>
+          <div style="font-size: 13px; color: var(--text-muted); line-height: 1.6;">
+            <p><strong>Dicionário:</strong> OpenCV DICT_4X4_50</p>
+            <p><strong>IDs dos Cantos:</strong> #1 (ID 0), #2 (ID 1), #3 (ID 2), #4 (ID 3)</p>
+            <p><strong>Zona de Silêncio:</strong> 10 mm branca em torno de cada marcador</p>
+            <p><strong>Matriz de Homografia:</strong> Retificação automática no laboratório</p>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+
+  <script>
+    let currentTheme = 'gray';
+
+    const themes = {
+      gray: {
+        bg: '#6B7280',
+        ruler: '#FFFFFF',
+        label: '#FFFFFF',
+        cross: 'rgba(255,255,255,0.4)',
+        name: 'Cinza 18% Neutro'
+      },
+      dark: {
+        bg: '#1E293B',
+        ruler: '#E2E8F0',
+        label: '#E2E8F0',
+        cross: 'rgba(255,255,255,0.3)',
+        name: 'Grafite Escuro'
+      },
+      blue: {
+        bg: '#1D4ED8',
+        ruler: '#FFFFFF',
+        label: '#FFFFFF',
+        cross: 'rgba(255,255,255,0.4)',
+        name: 'Azul Cromático'
+      },
+      white: {
+        bg: '#FFFFFF',
+        ruler: '#0F172A',
+        label: '#0F172A',
+        cross: 'rgba(15,23,42,0.35)',
+        name: 'Branco Técnico'
+      }
+    };
+
+    function setTheme(themeKey, btn) {
+      currentTheme = themeKey;
+      document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+
+      const t = themes[themeKey];
+      document.documentElement.style.setProperty('--sheet-bg', t.bg);
+      document.documentElement.style.setProperty('--sheet-ruler', t.ruler);
+      document.documentElement.style.setProperty('--sheet-label', t.label);
+      document.documentElement.style.setProperty('--sheet-cross', t.cross);
+    }
+
+    // Renderiza e Faz Download do PNG em Alta Resolução (300 DPI: 2480 x 3508 px)
+    function downloadBoardPNG() {
+      const btn = document.getElementById('btnDownloadPNG');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span>⏳ Gerando PNG 300 DPI...</span>';
+
+      setTimeout(() => {
+        const W = 2480;
+        const H = 3508;
+        const canvas = document.createElement('canvas');
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext('2d');
+
+        const t = themes[currentTheme];
+
+        // 1. Fundo Sólido Limpo (Sem Gradil)
+        ctx.fillStyle = t.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Moldura Perimetral Fina
+        ctx.strokeStyle = t.ruler;
+        ctx.lineWidth = 4;
+        ctx.strokeRect(60, 60, W - 120, H - 120);
+
+        // 3. Topo ID
+        ctx.font = 'bold 36px Outfit, sans-serif';
+        ctx.fillStyle = t.label;
+        ctx.textAlign = 'center';
+        ctx.fillText('SEVFIELD • CALIBRAÇÃO ORTOGONAL & ESCALA MÉTRICA', W / 2, 130);
+
+        // 4. Marcadores ArUco (DICT_4X4_50 com Moldura de Silêncio Branca)
+        const markerSize = 460;
+        const quietMargin = 40;
+        const boxSize = markerSize + quietMargin * 2;
+
+        const markers = [
+          // #1 ID 0 (Top-Left)
+          {
+            x: 90, y: 90, id: 0, num: '#1',
+            grid: [
+              [0,0,0,0,0,0],
+              [0,1,0,1,1,0],
+              [0,0,1,0,1,0],
+              [0,0,0,1,1,0],
+              [0,0,0,1,0,0],
+              [0,0,0,0,0,0]
+            ]
+          },
+          // #2 ID 1 (Top-Right)
+          {
+            x: W - 90 - boxSize, y: 90, id: 1, num: '#2',
+            grid: [
+              [0,0,0,0,0,0],
+              [0,0,0,0,0,0],
+              [0,1,1,1,1,0],
+              [0,1,0,0,1,0],
+              [0,1,0,1,0,0],
+              [0,0,0,0,0,0]
+            ]
+          },
+          // #3 ID 2 (Bottom-Left)
+          {
+            x: 90, y: H - 90 - boxSize - 60, id: 2, num: '#3',
+            grid: [
+              [0,0,0,0,0,0],
+              [0,0,0,1,1,0],
+              [0,0,0,1,1,0],
+              [0,0,0,1,0,0],
+              [0,1,1,0,1,0],
+              [0,0,0,0,0,0]
+            ]
+          },
+          // #4 ID 3 (Bottom-Right)
+          {
+            x: W - 90 - boxSize, y: H - 90 - boxSize - 60, id: 3, num: '#4',
+            grid: [
+              [0,0,0,0,0,0],
+              [0,1,0,0,1,0],
+              [0,1,0,0,1,0],
+              [0,0,1,0,0,0],
+              [0,0,1,1,0,0],
+              [0,0,0,0,0,0]
+            ]
+          }
+        ];
+
+        markers.forEach(m => {
+          // Moldura de Silêncio Branca (essencial para reconhecimento em qualquer fundo colorido)
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(m.x, m.y, boxSize, boxSize);
+
+          const cellW = markerSize / 6;
+          for (let r = 0; r < 6; r++) {
+            for (let c = 0; c < 6; c++) {
+              ctx.fillStyle = m.grid[r][c] === 1 ? '#FFFFFF' : '#000000';
+              ctx.fillRect(m.x + quietMargin + c * cellW, m.y + quietMargin + r * cellW, cellW, cellW);
+            }
+          }
+
+          ctx.font = 'bold 26px JetBrains Mono, monospace';
+          ctx.fillStyle = t.label;
+          ctx.textAlign = 'center';
+          ctx.fillText(m.num + ' [ID ' + m.id + ']', m.x + boxSize / 2, m.y + boxSize + 36);
+        });
+
+        // 5. Cruz Central Discreta (Fina, sem textos poluentes)
+        ctx.strokeStyle = t.cross;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(W / 2 - 60, H / 2);
+        ctx.lineTo(W / 2 + 60, H / 2);
+        ctx.moveTo(W / 2, H / 2 - 60);
+        ctx.lineTo(W / 2, H / 2 + 60);
+        ctx.stroke();
+
+        // 6. Régua Métrica 100 mm Exatos (1181.1 px a 300 DPI)
+        const rulerLen = 1181.1;
+        const startX = (W - rulerLen) / 2;
+        const rulerY = H - 180;
+
+        ctx.strokeStyle = t.ruler;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(startX, rulerY);
+        ctx.lineTo(startX + rulerLen, rulerY);
+        ctx.stroke();
+
+        ctx.font = 'bold 28px JetBrains Mono, monospace';
+        ctx.fillStyle = t.label;
+        ctx.textAlign = 'center';
+
+        for (let i = 0; i <= 10; i++) {
+          const tx = startX + i * (rulerLen / 10);
+          const isMajor = i % 5 === 0;
+          ctx.beginPath();
+          ctx.moveTo(tx, rulerY);
+          ctx.lineTo(tx, rulerY - (isMajor ? 40 : 25));
+          ctx.stroke();
+
+          ctx.fillText(i + (i === 10 ? ' cm' : ''), tx, rulerY + 45);
+        }
+
+        ctx.font = 'bold 30px JetBrains Mono, monospace';
+        ctx.fillText('ESCALA MÉTRICA 100 mm EXATOS (PADRÃO 1:1)', W / 2, rulerY + 105);
+
+        // Download PNG
+        const dataUrl = canvas.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = 'Gabarito_Prancheta_SevField_' + currentTheme.toUpperCase() + '_A4_300DPI.png';
+        link.href = dataUrl;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        btn.innerHTML = originalText;
+      }, 80);
+    }
+  </script>
+</body>
+</html>

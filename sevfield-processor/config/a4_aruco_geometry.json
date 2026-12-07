@@ -1,0 +1,27 @@
+{
+  "description": "Especificações geométricas físicas da Prancheta Foliar A4 SevField com Marcadores ArUco",
+  "paper": {
+    "format": "A4",
+    "width_mm": 210.0,
+    "height_mm": 297.0,
+    "aspect_ratio": 1.4142857
+  },
+  "aruco": {
+    "dictionary": "DICT_4X4_50",
+    "marker_size_mm": 30.0,
+    "markers": {
+      "0": { "corner": "top_left", "nominal_center_x_mm": 25.0, "nominal_center_y_mm": 25.0 },
+      "1": { "corner": "top_right", "nominal_center_x_mm": 185.0, "nominal_center_y_mm": 25.0 },
+      "2": { "corner": "bottom_left", "nominal_center_x_mm": 25.0, "nominal_center_y_mm": 272.0 },
+      "3": { "corner": "bottom_right", "nominal_center_x_mm": 185.0, "nominal_center_y_mm": 272.0 }
+    }
+  },
+  "rectification": {
+    "target_scale_px_per_mm": 10.0,
+    "output_width_px": 2100,
+    "output_height_px": 2970,
+    "pixel_area_mm2": 0.01,
+    "pixels_per_mm2": 100.0,
+    "inner_sampling_window_margin_mm": 15.0
+  }
+}

@@ -1,0 +1,33 @@
+================================================================================
+SEVFIELD v1.2.7 — GUIA RÁPIDO DE INSTALAÇÃO (ANDROID E iOS)
+================================================================================
+
+1. ANDROID (Celular ou Tablet)
+------------------------------
+- Arquivo instalador: SevField-v1.2.7.apk (35,08 MB)
+- Transfira o APK para o aparelho (WhatsApp, cabo USB ou Google Drive) e toque
+  para instalar (autorize "Instalar apps desconhecidos" se solicitado).
+- Os dois croquis oficiais (soja_exe_1 e Soja_ex2 — Blocos 4 -> 1 e T8 Branco e
+  Laranja) já abrem pré-carregados automaticamente no aplicativo!
+- Para importar outros croquis ou avaliações de colegas enviados pelo WhatsApp:
+  * Toque direto no arquivo .ZIP ou .JSON no WhatsApp -> "Abrir com SevField", OU
+  * Dentro do app, toque em "Importar Ensaio" -> "Selecionar Arquivo (.JSON ou .ZIP)".
+
+2. iPHONE / iPAD (PWA 100% Offline)
+-----------------------------------
+- Link oficial: https://sevfield-campo.netlify.app
+- Abra no Safari -> toque em Compartilhar -> "Adicionar à Tela de Início".
+- Abra o ícone SevField uma vez com internet (confirme "v1.2.7" no topo) para
+  gravar o cache offline e os croquis soja_exe_1 e Soja_ex2.
+
+3. NOVIDADES DA VERSÃO v1.2.7
+-----------------------------
+- Croquis soja_exe_1 e Soja_ex2 embutidos offline (Android e iOS), com blocos
+  padronizados de 4 (topo) a 1 (base) e T8 corrigido para "Branco e Laranja".
+- Banner destacado no topo da tela de avaliação exibindo o nome completo do
+  tratamento da parcela sem cortes.
+- Modo Alto Contraste Solar (textos em preto puro, bordas nítidas e botões
+  sólidos — sem cinzas apagados nem cores pastéis).
+- Compartilhamento de croqui e equipe em .ZIP ultraleve (~2 KB) 100% aceito
+  pelo WhatsApp + abertura direta "Abrir com SevField" no Android.
+================================================================================

@@ -2,5 +2,12 @@
   "extends": "expo/tsconfig.base",
   "compilerOptions": {
     "strict": true
-  }
+  },
+  "exclude": [
+    "node_modules",
+    "arquivados_captura_imagem",
+    "sevfield-pwa",
+    "exemplos",
+    "scratch"
+  ]
 }

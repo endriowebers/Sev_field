@@ -1,0 +1,38 @@
+{
+  "project_name": "SevField Image Processor",
+  "version": "1.0.0",
+  "pipeline_stages": [
+    "01_ingest_and_merge",
+    "02_rectify_aruco",
+    "03_pliman_severity",
+    "04_statistical_report"
+  ],
+  "ingestion": {
+    "zip_source_dir": "data/01_raw_zips",
+    "consolidated_dir": "data/02_consolidated_raw",
+    "images_dir": "data/02_consolidated_raw/imagens",
+    "master_csv_path": "data/02_consolidated_raw/metadata_master.csv",
+    "supported_extensions": [".zip"]
+  },
+  "rectification": {
+    "rectified_output_dir": "data/03_rectified",
+    "marker_detection_modes": ["4_markers_full_homography", "3_markers_affine_completion", "2_markers_isometric_scale"],
+    "clean_mode": "isolate_leaf",
+    "mask_aruco": true,
+    "remove_fingers": true,
+    "bg_color": [255, 255, 255],
+    "save_quality": 95,
+    "format": "jpg"
+  },
+  "pliman": {
+    "masks_dir": "data/04_masks",
+    "results_dir": "data/05_output",
+    "default_lesion_color": "red",
+    "default_background_color": "white"
+  },
+  "reporting": {
+    "reports_dir": "reports",
+    "save_markdown": true,
+    "save_json": true
+  }
+}

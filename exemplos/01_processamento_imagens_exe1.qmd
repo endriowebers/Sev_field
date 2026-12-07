@@ -1,0 +1,233 @@
+---
+title: "01 - Processamento de Imagens e Quantificação de Severidade (Execução 1)"
+author: "Projeto Mancha Alvo da Soja"
+date: "2026-10-15"
+format:
+  html:
+    toc: true
+    toc-depth: 3
+    theme: cosmo
+    code-fold: show
+editor: visual
+---
+
+# 1. Configuração do Ambiente e Pacotes
+
+```{r setup, message=FALSE, warning=FALSE}
+# Carregar pacotes
+library(pliman)
+library(writexl)
+library(readxl)
+library(tidyverse)
+
+# Fixar semente
+set.seed(123)
+
+# Diretórios do pipeline (busca automática da raiz do projeto 'exp em planta')
+dir_raiz <- (function() {
+  cands <- c(getwd(), file.path(getwd(), ".."), here::here("exp em planta"), here::here())
+  for (c in cands) {
+    if (dir.exists(file.path(c, "dados_brutos")) && file.exists(file.path(c, "scripts", "functions.R"))) {
+      return(normalizePath(c, winslash = "/"))
+    }
+  }
+  getwd()
+})()
+
+dir_brutos <- file.path(dir_raiz, "dados_brutos", "fotos das avaliações", "exp planta 1")
+dir_saida_analise <- file.path(dir_raiz, "resultados", "01_processamento_imagens_exe1")
+dir_redimensionadas <- file.path(dir_saida_analise, "imagens_redimensionadas")
+dir_mascaras <- file.path(dir_saida_analise, "mascaras_segmentadas")
+
+# Carregar funções e tema padrão
+source(file.path(dir_raiz, "scripts", "functions.R"))
+
+# Criar pastas de resultados se não existirem
+dir.create(dir_saida_analise, recursive = TRUE, showWarnings = FALSE)
+dir.create(dir_redimensionadas, recursive = TRUE, showWarnings = FALSE)
+dir.create(dir_mascaras, recursive = TRUE, showWarnings = FALSE)
+```
+
+# 2. Metadados dos Tratamentos
+
+Carregamento dos metadados oficiais dos 13 tratamentos experimentais:
+
+```{r metadados}
+metadados <- carregar_metadados_tratamentos()
+knitr::kable(metadados, caption = "Tabela Oficial de Tratamentos do Experimento")
+```
+
+# 3. Mapeamento das Imagens Brutas (Execução 1)
+
+Varredura de todas as pastas de tratamento da Execução 1:
+
+```{r mapeamento_arquivos}
+pastas_tratamentos <- list.dirs(dir_brutos, full.names = TRUE, recursive = FALSE)
+
+lista_arquivos <- map_df(pastas_tratamentos, function(pasta) {
+  num_tratamento <- basename(pasta)
+  arquivos_png <- list.files(pasta, pattern = "\\.png$", full.names = TRUE)
+  
+  if (length(arquivos_png) == 0) {
+    return(tibble(
+      execucao = 1,
+      tratamento = as.integer(num_tratamento),
+      planta = integer(0),
+      caminho_original = character(0),
+      nome_arquivo = character(0),
+      nome_padronizado = character(0)
+    ))
+  }
+  
+  # Ordenar arquivos
+  arquivos_png <- sort(arquivos_png)
+  
+  tibble(
+    execucao = 1,
+    tratamento = as.integer(num_tratamento),
+    planta = seq_along(arquivos_png),
+    caminho_original = arquivos_png,
+    nome_arquivo = basename(arquivos_png),
+    nome_padronizado = sprintf("exe1_trat%02d_planta%02d.png", as.integer(num_tratamento), seq_along(arquivos_png))
+  )
+})
+
+# Resumo da auditoria de imagens
+resumo_auditoria <- lista_arquivos %>%
+  group_by(tratamento) %>%
+  summarise(
+    n_plantas = n(),
+    .groups = "drop"
+  ) %>%
+  right_join(metadados %>% select(tratamento, fungicida, dose, rotulo_grafico), by = "tratamento") %>%
+  arrange(tratamento)
+
+knitr::kable(resumo_auditoria, caption = "Auditoria de Imagens por Tratamento na Execução 1")
+```
+
+# 4. Avaliação e Teste de Corte (Trim)
+
+Antes de rodar o redimensionamento em lote para todas as 120 imagens, realizamos o teste em uma imagem modelo para calibrar o corte inferior (etiqueta/plaqueta do scanner) e o corte lateral esquerdo (borda/margem).
+
+```{r teste_corte}
+# Imagem modelo: Tratamento 1, Planta 1
+arquivo_teste <- lista_arquivos %>% 
+  filter(tratamento == 1, planta == 1) %>% 
+  pull(caminho_original)
+
+# Carregar imagem modelo
+img_teste <- image_import(arquivo_teste)
+
+# Redimensionar para padrão de alta eficiência (width = 2208, height = 3170)
+img_teste_redim <- image_resize(img_teste, width = 2208, height = 3170)
+
+# Parâmetros de corte (calibrados em conjunto com o usuário)
+pixels_corte_bottom <- 300
+pixels_corte_left <- 100
+
+img_teste_cortada <- image_trim(
+  img_teste_redim, 
+  bottom = pixels_corte_bottom, 
+  left = pixels_corte_left, 
+  verbose = FALSE
+)
+
+# Salvar imagens de teste para inspeção visual
+caminho_teste_redim <- file.path(dir_saida_analise, "teste_corte", "amostra_redimensionada.png")
+caminho_teste_cortada <- file.path(dir_saida_analise, "teste_corte", "sample_trimmed_bottom300_left100.png")
+
+image_export(img_teste_redim, caminho_teste_redim)
+image_export(img_teste_cortada, caminho_teste_cortada)
+
+cat("Dimensões Original Redimensionada:", dim(img_teste_redim), "\n")
+cat("Dimensões com Corte Inferior (300px) e Esquerdo (100px):", dim(img_teste_cortada), "\n")
+```
+
+# 5. Processamento em Lote: Redimensionamento e Padronização
+
+```{r processamento_lote_redimensionamento, eval=FALSE}
+# Função para processar e salvar imagem individual padronizada
+processar_imagem <- function(caminho_orig, nome_padronizado, bottom_trim = 300, left_trim = 100) {
+  caminho_destino <- file.path(dir_redimensionadas, nome_padronizado)
+  
+  # Evita reprocessamento se já existir
+  if (!file.exists(caminho_destino)) {
+    # Usar img = basename(...) e path = dirname(...) para contornar bug do pliman com parênteses no nome
+    img <- image_import(img = basename(caminho_orig), path = dirname(caminho_orig))
+    img_res <- image_resize(img, width = 2208, height = 3170)
+    if (bottom_trim > 0 || left_trim > 0) {
+      img_res <- image_trim(img_res, bottom = bottom_trim, left = left_trim, verbose = FALSE)
+    }
+    image_export(img_res, caminho_destino)
+  }
+}
+
+# Execução em lote para todas as imagens válidas
+arquivos_para_processar <- lista_arquivos %>% filter(!is.na(caminho_original))
+
+pwalk(
+  list(
+    arquivos_para_processar$caminho_original,
+    arquivos_para_processar$nome_padronizado
+  ),
+  ~processar_imagem(..1, ..2, bottom_trim = pixels_corte_bottom, left_trim = pixels_corte_left)
+)
+```
+
+# 6. Quantificação de Severidade Foliar com `medir_severidade_foliolos`
+
+Medição da severidade folíolo por folíolo utilizando a função otimizada com 2 workers e parâmetros calibrados:
+
+```{r quantificacao_pliman, eval=TRUE}
+# Medição em lote com a função de alta precisão do projeto (2 workers)
+resultados_severidade <- medir_severidade_foliolos(
+  pattern = "exe1_",
+  dir_original = dir_redimensionadas,
+  dir_processed = dir_mascaras,
+  save_image = TRUE,
+  show_features = TRUE,
+  index_lb = "B",
+  index_dh = "GR",
+  erode = c(9, 0),
+  threshold = c("Otsu", "1.13"),
+  contour_col = "red",
+  col_background = "white",
+  object_size = "elarge",
+  parallel = TRUE,
+  workers = 3,
+  verbose = TRUE
+)
+
+# Extrair e padronizar dados de severidade, aplicando imputação metodológica
+tabela_severidade <- resultados_severidade %>%
+  separate(img, into = c("exec_str", "trat_str", "scan_str"), sep = "_", remove = FALSE) %>%
+  mutate(
+    execucao = 1L,
+    tratamento = as.integer(str_remove(trat_str, "trat")),
+    planta = as.integer(str_remove(scan_str, "scan")),
+    leaf = as.integer(leaf)
+  ) %>%
+  group_by(execucao, tratamento, planta, img) %>%
+  complete(leaf = 1:6) %>%
+  mutate(
+    severidade = case_when(
+      !is.na(symptomatic) ~ symptomatic,
+      tratamento == 1 ~ 100,
+      TRUE ~ NA_real_
+    ),
+    severidade = round(severidade, 3)
+  ) %>%
+  ungroup() %>%
+  select(
+    execucao, tratamento, planta, leaf,
+    severidade, healthy, symptomatic,
+    n_lesoes, area_lesoes, area_media_lesao, area_min_lesao, area_max_lesao,
+    verbose_foliolo, verbose_planta
+  )
+
+# Exportar única tabela de severidade obtida da Execução 1
+write_xlsx(
+  tabela_severidade,
+  file.path(dir_saida_analise, "severidade_exe1.xlsx")
+)
+```

@@ -1,0 +1,641 @@
+{
+  "app": "SevField",
+  "version": "1.0",
+  "exportedAt": "2026-12-02T20:52:36.786Z",
+  "experiment": {
+    "id": 2,
+    "name": "Soja_ex2",
+    "evaluator": "jessiane",
+    "crop": "Soja",
+    "target": "Corynespora cassiicola",
+    "design": "DBC",
+    "grid_rows": 4,
+    "grid_cols": 16,
+    "shutter_mode": "auto",
+    "date": "2026-12-02T18:11:08.537Z",
+    "status": "ongoing",
+    "created_at": "2026-12-02T18:11:08.537Z"
+  },
+  "treatments": [
+    {
+      "id": 17,
+      "experiment_id": 2,
+      "treatment_number": 1,
+      "description": "AMARELO - Controle"
+    },
+    {
+      "id": 18,
+      "experiment_id": 2,
+      "treatment_number": 2,
+      "description": "VERMELHO - PC Lpps"
+    },
+    {
+      "id": 19,
+      "experiment_id": 2,
+      "treatment_number": 3,
+      "description": "AZUL -PC Lpps formulado"
+    },
+    {
+      "id": 20,
+      "experiment_id": 2,
+      "treatment_number": 4,
+      "description": "MARROM - Bioimune"
+    },
+    {
+      "id": 21,
+      "experiment_id": 2,
+      "treatment_number": 5,
+      "description": "VERDE- Caldo 07"
+    },
+    {
+      "id": 22,
+      "experiment_id": 2,
+      "treatment_number": 6,
+      "description": "BRANCA- Caldo 07 formulado"
+    },
+    {
+      "id": 23,
+      "experiment_id": 2,
+      "treatment_number": 7,
+      "description": "PRATA- Extrato 07 Formulado"
+    },
+    {
+      "id": 24,
+      "experiment_id": 2,
+      "treatment_number": 8,
+      "description": "Branco e Laranja - Extrato 07 + Conídios"
+    },
+    {
+      "id": 25,
+      "experiment_id": 2,
+      "treatment_number": 9,
+      "description": "PRETO - Mancozeb"
+    },
+    {
+      "id": 26,
+      "experiment_id": 2,
+      "treatment_number": 10,
+      "description": "AZUL/VERMELHOR- Mancoze+sítio específico"
+    },
+    {
+      "id": 27,
+      "experiment_id": 2,
+      "treatment_number": 11,
+      "description": "AZUL/BRANCA - Bioimune + sítio específico"
+    },
+    {
+      "id": 28,
+      "experiment_id": 2,
+      "treatment_number": 12,
+      "description": "VERMELHO/BRANCA -Pc Lpps formulado + sítio específico"
+    },
+    {
+      "id": 29,
+      "experiment_id": 2,
+      "treatment_number": 13,
+      "description": "AZUL/MARROM- 3 aplicacao pc formulado + sitios wapecifico"
+    },
+    {
+      "id": 30,
+      "experiment_id": 2,
+      "treatment_number": 14,
+      "description": "VERMELHO/MARROM- 2 Biomune + Sítio específico"
+    },
+    {
+      "id": 31,
+      "experiment_id": 2,
+      "treatment_number": 15,
+      "description": "BRANCO/MARROM- 2 mancozeb + sítio específico"
+    },
+    {
+      "id": 32,
+      "experiment_id": 2,
+      "treatment_number": 16,
+      "description": "AZUL/PRATA - 2 PC Lpps formulado + sítio específico"
+    }
+  ],
+  "stratification": {
+    "id": 2,
+    "experiment_id": 2,
+    "level_name": "Planta",
+    "levels_json": "[\"Planta 1\",\"Planta 2\"]",
+    "sublevel_name": "Terço da Planta",
+    "samples_per_level": 1,
+    "include_leaf_surface": 0,
+    "hierarchy_json": "[{\"id\":\"lvl_1795718210324_b19w\",\"name\":\"Planta\",\"type\":\"numeric\",\"items\":[\"Planta 1\",\"Planta 2\"],\"numericCount\":2,\"prefix\":\"Planta\"},{\"id\":\"lvl_1\",\"name\":\"Terço da Planta\",\"type\":\"custom\",\"items\":[\"Médio\"]},{\"id\":\"lvl_2\",\"name\":\"Folha\",\"type\":\"numeric\",\"prefix\":\"Folha\",\"numericCount\":1,\"items\":[\"Folha 1\"]}]"
+  },
+  "plots": [
+    {
+      "block": 4,
+      "treatment": 14,
+      "treatmentName": "VERMELHO/MARROM- 2 Biomune + Sítio específico",
+      "row": 1,
+      "col": 1,
+      "pos": 1
+    },
+    {
+      "block": 4,
+      "treatment": 1,
+      "treatmentName": "AMARELO - Controle",
+      "row": 1,
+      "col": 2,
+      "pos": 2
+    },
+    {
+      "block": 4,
+      "treatment": 11,
+      "treatmentName": "AZUL/BRANCA - Bioimune + sítio específico",
+      "row": 1,
+      "col": 3,
+      "pos": 3
+    },
+    {
+      "block": 4,
+      "treatment": 4,
+      "treatmentName": "MARROM - Bioimune",
+      "row": 1,
+      "col": 4,
+      "pos": 4
+    },
+    {
+      "block": 4,
+      "treatment": 7,
+      "treatmentName": "PRATA- Extrato 07 Formulado",
+      "row": 1,
+      "col": 5,
+      "pos": 5
+    },
+    {
+      "block": 4,
+      "treatment": 12,
+      "treatmentName": "VERMELHO/BRANCA -Pc Lpps formulado + sítio específico",
+      "row": 1,
+      "col": 6,
+      "pos": 6
+    },
+    {
+      "block": 4,
+      "treatment": 15,
+      "treatmentName": "BRANCO/MARROM- 2 mancozeb + sítio específico",
+      "row": 1,
+      "col": 7,
+      "pos": 7
+    },
+    {
+      "block": 4,
+      "treatment": 2,
+      "treatmentName": "VERMELHO - PC Lpps",
+      "row": 1,
+      "col": 8,
+      "pos": 8
+    },
+    {
+      "block": 4,
+      "treatment": 9,
+      "treatmentName": "PRETO - Mancozeb",
+      "row": 1,
+      "col": 9,
+      "pos": 9
+    },
+    {
+      "block": 4,
+      "treatment": 16,
+      "treatmentName": "AZUL/PRATA - 2 PC Lpps formulado + sítio específico",
+      "row": 1,
+      "col": 10,
+      "pos": 10
+    },
+    {
+      "block": 4,
+      "treatment": 6,
+      "treatmentName": "BRANCA- Caldo 07 formulado",
+      "row": 1,
+      "col": 11,
+      "pos": 11
+    },
+    {
+      "block": 4,
+      "treatment": 13,
+      "treatmentName": "AZUL/MARROM- 3 aplicacao pc formulado + sitios wapecifico",
+      "row": 1,
+      "col": 12,
+      "pos": 12
+    },
+    {
+      "block": 4,
+      "treatment": 8,
+      "treatmentName": "Branco e Laranja - Extrato 07 + Conídios",
+      "row": 1,
+      "col": 13,
+      "pos": 13
+    },
+    {
+      "block": 4,
+      "treatment": 5,
+      "treatmentName": "VERDE- Caldo 07",
+      "row": 1,
+      "col": 14,
+      "pos": 14
+    },
+    {
+      "block": 4,
+      "treatment": 10,
+      "treatmentName": "AZUL/VERMELHOR- Mancoze+sítio específico",
+      "row": 1,
+      "col": 15,
+      "pos": 15
+    },
+    {
+      "block": 4,
+      "treatment": 3,
+      "treatmentName": "AZUL -PC Lpps formulado",
+      "row": 1,
+      "col": 16,
+      "pos": 16
+    },
+    {
+      "block": 3,
+      "treatment": 2,
+      "treatmentName": "VERMELHO - PC Lpps",
+      "row": 2,
+      "col": 1,
+      "pos": 17
+    },
+    {
+      "block": 3,
+      "treatment": 15,
+      "treatmentName": "BRANCO/MARROM- 2 mancozeb + sítio específico",
+      "row": 2,
+      "col": 2,
+      "pos": 18
+    },
+    {
+      "block": 3,
+      "treatment": 6,
+      "treatmentName": "BRANCA- Caldo 07 formulado",
+      "row": 2,
+      "col": 3,
+      "pos": 19
+    },
+    {
+      "block": 3,
+      "treatment": 10,
+      "treatmentName": "AZUL/VERMELHOR- Mancoze+sítio específico",
+      "row": 2,
+      "col": 4,
+      "pos": 20
+    },
+    {
+      "block": 3,
+      "treatment": 13,
+      "treatmentName": "AZUL/MARROM- 3 aplicacao pc formulado + sitios wapecifico",
+      "row": 2,
+      "col": 5,
+      "pos": 21
+    },
+    {
+      "block": 3,
+      "treatment": 4,
+      "treatmentName": "MARROM - Bioimune",
+      "row": 2,
+      "col": 6,
+      "pos": 22
+    },
+    {
+      "block": 3,
+      "treatment": 1,
+      "treatmentName": "AMARELO - Controle",
+      "row": 2,
+      "col": 7,
+      "pos": 23
+    },
+    {
+      "block": 3,
+      "treatment": 9,
+      "treatmentName": "PRETO - Mancozeb",
+      "row": 2,
+      "col": 8,
+      "pos": 24
+    },
+    {
+      "block": 3,
+      "treatment": 16,
+      "treatmentName": "AZUL/PRATA - 2 PC Lpps formulado + sítio específico",
+      "row": 2,
+      "col": 9,
+      "pos": 25
+    },
+    {
+      "block": 3,
+      "treatment": 11,
+      "treatmentName": "AZUL/BRANCA - Bioimune + sítio específico",
+      "row": 2,
+      "col": 10,
+      "pos": 26
+    },
+    {
+      "block": 3,
+      "treatment": 5,
+      "treatmentName": "VERDE- Caldo 07",
+      "row": 2,
+      "col": 11,
+      "pos": 27
+    },
+    {
+      "block": 3,
+      "treatment": 8,
+      "treatmentName": "Branco e Laranja - Extrato 07 + Conídios",
+      "row": 2,
+      "col": 12,
+      "pos": 28
+    },
+    {
+      "block": 3,
+      "treatment": 14,
+      "treatmentName": "VERMELHO/MARROM- 2 Biomune + Sítio específico",
+      "row": 2,
+      "col": 13,
+      "pos": 29
+    },
+    {
+      "block": 3,
+      "treatment": 3,
+      "treatmentName": "AZUL -PC Lpps formulado",
+      "row": 2,
+      "col": 14,
+      "pos": 30
+    },
+    {
+      "block": 3,
+      "treatment": 7,
+      "treatmentName": "PRATA- Extrato 07 Formulado",
+      "row": 2,
+      "col": 15,
+      "pos": 31
+    },
+    {
+      "block": 3,
+      "treatment": 12,
+      "treatmentName": "VERMELHO/BRANCA -Pc Lpps formulado + sítio específico",
+      "row": 2,
+      "col": 16,
+      "pos": 32
+    },
+    {
+      "block": 2,
+      "treatment": 11,
+      "treatmentName": "AZUL/BRANCA - Bioimune + sítio específico",
+      "row": 3,
+      "col": 1,
+      "pos": 33
+    },
+    {
+      "block": 2,
+      "treatment": 3,
+      "treatmentName": "AZUL -PC Lpps formulado",
+      "row": 3,
+      "col": 2,
+      "pos": 34
+    },
+    {
+      "block": 2,
+      "treatment": 9,
+      "treatmentName": "PRETO - Mancozeb",
+      "row": 3,
+      "col": 3,
+      "pos": 35
+    },
+    {
+      "block": 2,
+      "treatment": 16,
+      "treatmentName": "AZUL/PRATA - 2 PC Lpps formulado + sítio específico",
+      "row": 3,
+      "col": 4,
+      "pos": 36
+    },
+    {
+      "block": 2,
+      "treatment": 1,
+      "treatmentName": "AMARELO - Controle",
+      "row": 3,
+      "col": 5,
+      "pos": 37
+    },
+    {
+      "block": 2,
+      "treatment": 7,
+      "treatmentName": "PRATA- Extrato 07 Formulado",
+      "row": 3,
+      "col": 6,
+      "pos": 38
+    },
+    {
+      "block": 2,
+      "treatment": 14,
+      "treatmentName": "VERMELHO/MARROM- 2 Biomune + Sítio específico",
+      "row": 3,
+      "col": 7,
+      "pos": 39
+    },
+    {
+      "block": 2,
+      "treatment": 5,
+      "treatmentName": "VERDE- Caldo 07",
+      "row": 3,
+      "col": 8,
+      "pos": 40
+    },
+    {
+      "block": 2,
+      "treatment": 12,
+      "treatmentName": "VERMELHO/BRANCA -Pc Lpps formulado + sítio específico",
+      "row": 3,
+      "col": 9,
+      "pos": 41
+    },
+    {
+      "block": 2,
+      "treatment": 2,
+      "treatmentName": "VERMELHO - PC Lpps",
+      "row": 3,
+      "col": 10,
+      "pos": 42
+    },
+    {
+      "block": 2,
+      "treatment": 13,
+      "treatmentName": "AZUL/MARROM- 3 aplicacao pc formulado + sitios wapecifico",
+      "row": 3,
+      "col": 11,
+      "pos": 43
+    },
+    {
+      "block": 2,
+      "treatment": 10,
+      "treatmentName": "AZUL/VERMELHOR- Mancoze+sítio específico",
+      "row": 3,
+      "col": 12,
+      "pos": 44
+    },
+    {
+      "block": 2,
+      "treatment": 15,
+      "treatmentName": "BRANCO/MARROM- 2 mancozeb + sítio específico",
+      "row": 3,
+      "col": 13,
+      "pos": 45
+    },
+    {
+      "block": 2,
+      "treatment": 6,
+      "treatmentName": "BRANCA- Caldo 07 formulado",
+      "row": 3,
+      "col": 14,
+      "pos": 46
+    },
+    {
+      "block": 2,
+      "treatment": 8,
+      "treatmentName": "Branco e Laranja - Extrato 07 + Conídios",
+      "row": 3,
+      "col": 15,
+      "pos": 47
+    },
+    {
+      "block": 2,
+      "treatment": 4,
+      "treatmentName": "MARROM - Bioimune",
+      "row": 3,
+      "col": 16,
+      "pos": 48
+    },
+    {
+      "block": 1,
+      "treatment": 13,
+      "treatmentName": "AZUL/MARROM- 3 aplicacao pc formulado + sitios wapecifico",
+      "row": 4,
+      "col": 1,
+      "pos": 49
+    },
+    {
+      "block": 1,
+      "treatment": 12,
+      "treatmentName": "VERMELHO/BRANCA -Pc Lpps formulado + sítio específico",
+      "row": 4,
+      "col": 2,
+      "pos": 50
+    },
+    {
+      "block": 1,
+      "treatment": 5,
+      "treatmentName": "VERDE- Caldo 07",
+      "row": 4,
+      "col": 3,
+      "pos": 51
+    },
+    {
+      "block": 1,
+      "treatment": 8,
+      "treatmentName": "Branco e Laranja - Extrato 07 + Conídios",
+      "row": 4,
+      "col": 4,
+      "pos": 52
+    },
+    {
+      "block": 1,
+      "treatment": 15,
+      "treatmentName": "BRANCO/MARROM- 2 mancozeb + sítio específico",
+      "row": 4,
+      "col": 5,
+      "pos": 53
+    },
+    {
+      "block": 1,
+      "treatment": 14,
+      "treatmentName": "VERMELHO/MARROM- 2 Biomune + Sítio específico",
+      "row": 4,
+      "col": 6,
+      "pos": 54
+    },
+    {
+      "block": 1,
+      "treatment": 10,
+      "treatmentName": "AZUL/VERMELHOR- Mancoze+sítio específico",
+      "row": 4,
+      "col": 7,
+      "pos": 55
+    },
+    {
+      "block": 1,
+      "treatment": 3,
+      "treatmentName": "AZUL -PC Lpps formulado",
+      "row": 4,
+      "col": 8,
+      "pos": 56
+    },
+    {
+      "block": 1,
+      "treatment": 2,
+      "treatmentName": "VERMELHO - PC Lpps",
+      "row": 4,
+      "col": 9,
+      "pos": 57
+    },
+    {
+      "block": 1,
+      "treatment": 7,
+      "treatmentName": "PRATA- Extrato 07 Formulado",
+      "row": 4,
+      "col": 10,
+      "pos": 58
+    },
+    {
+      "block": 1,
+      "treatment": 11,
+      "treatmentName": "AZUL/BRANCA - Bioimune + sítio específico",
+      "row": 4,
+      "col": 11,
+      "pos": 59
+    },
+    {
+      "block": 1,
+      "treatment": 16,
+      "treatmentName": "AZUL/PRATA - 2 PC Lpps formulado + sítio específico",
+      "row": 4,
+      "col": 12,
+      "pos": 60
+    },
+    {
+      "block": 1,
+      "treatment": 4,
+      "treatmentName": "MARROM - Bioimune",
+      "row": 4,
+      "col": 13,
+      "pos": 61
+    },
+    {
+      "block": 1,
+      "treatment": 9,
+      "treatmentName": "PRETO - Mancozeb",
+      "row": 4,
+      "col": 14,
+      "pos": 62
+    },
+    {
+      "block": 1,
+      "treatment": 1,
+      "treatmentName": "AMARELO - Controle",
+      "row": 4,
+      "col": 15,
+      "pos": 63
+    },
+    {
+      "block": 1,
+      "treatment": 6,
+      "treatmentName": "BRANCA- Caldo 07 formulado",
+      "row": 4,
+      "col": 16,
+      "pos": 64
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+=== DIAGNOSTICO DE QUALIDADE DAS FOTOS BRUTAS ===
+Milho_B01_T05_P01_Planta_1_Baixeiro_Av_E | Res: 3000x4000 (1528KB) | Nitidez (Lap): 47.1 | Media L*: 158.2 | Subexp: 0.90% | Superexp: 0.00%
+Milho_B01_T05_P01_Planta_1_Baixeiro_Av_E | Res: 3000x4000 (1639KB) | Nitidez (Lap): 53.7 | Media L*: 157.3 | Subexp: 0.79% | Superexp: 0.00%
+Milho_B01_T06_P02_Planta_1_Baixeiro_Av_E | Res: 4000x3000 (2044KB) | Nitidez (Lap): 60.2 | Media L*: 111.0 | Subexp: 1.57% | Superexp: 0.00%
+Milho_B01_T06_P02_Planta_1_Baixeiro_Av_E | Res: 4000x3000 (2435KB) | Nitidez (Lap): 132.0 | Media L*: 103.3 | Subexp: 3.71% | Superexp: 0.00%
+Milho_B01_T06_P02_Planta_1_Baixeiro_Av_E | Res: 4000x3000 (2178KB) | Nitidez (Lap): 79.4 | Media L*: 109.2 | Subexp: 4.04% | Superexp: 0.00%
+Milho_B01_T06_P02_Planta_1_Baixeiro_Av_E | Res: 4000x3000 (2667KB) | Nitidez (Lap): 191.3 | Media L*: 107.9 | Subexp: 1.24% | Superexp: 0.00%
+Milho_B01_T06_P02_Planta_1_Médio_Av_Endrio_2026_11_07T21_01_36_401Z.jpg: Erro ao carregar
+Milho_B01_T06_P02_Planta_1_Médio_Av_Endrio_2026_11_07T21_02_47_664Z_DUP2.jpg: Erro ao carregar
+Milho_B01_T06_P02_Planta_1_Médio_Av_Endrio_2026_11_07T21_03_19_056Z_DUP2.jpg: Erro ao carregar
+
+=== DIAGNOSTICO DAS FOTOS RETIFICADAS ===
+isolated_leaf_test.jpg | Res: 2100x2970 | Nitidez (Lap): 108.9
+rectified_Milho_B01_T05_P01_Planta_1_Baixeiro | Res: 2100x2970 | Nitidez (Lap): 79.4
+rectified_Milho_B01_T05_P01_Planta_1_Baixeiro | Res: 2100x2970 | Nitidez (Lap): 62.8
+rectified_Milho_B01_T06_P02_Planta_1_Baixeiro | Res: 2100x2970 | Nitidez (Lap): 100.6
+rectified_Milho_B01_T06_P02_Planta_1_Baixeiro | Res: 2100x2970 | Nitidez (Lap): 160.1
+rectified_Milho_B01_T06_P02_Planta_1_Baixeiro | Res: 2100x2970 | Nitidez (Lap): 95.7
+rectified_Milho_B01_T06_P02_Planta_1_Baixeiro | Res: 2100x2970 | Nitidez (Lap): 57.3

@@ -39,3 +39,29 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Netlify local state
+.netlify/
+**/.netlify/
+
+# Compiled Android installers (distribute via GitHub Releases / Instalador_Android)
+*.apk
+*.aab
+
+# Temporary logs & local scratch scripts
+gradle_error.log
+summary_check.txt
+scratch/
+test_*.js
+
+# Raw field test media, local exports & third-party PDFs
+fotos teste campo/
+exp campo avaliação 1/
+papers/
+*.pdf
+
+# Desktop processor local environments & raw data
+sevfield-processor/.venv/
+sevfield-processor/venv/
+sevfield-processor/**/__pycache__/
+sevfield-processor/data/

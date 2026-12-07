@@ -1,0 +1,282 @@
+{
+  "a": {
+    "index": "a",
+    "equation": "0.55*( (R - (0.2126 * R + 0.7152 * G + 0.0722 * B)) / (1.0 - 0.2126))",
+    "band": "CIELab"
+  },
+  "b*": {
+    "index": "b*",
+    "equation": "0.55*( (B - (0.2126 * R + 0.7152 * G + 0.0722 * B)) / (1.0 - 0.0722))",
+    "band": "CIELab"
+  },
+  "b*-a": {
+    "index": "b*-a",
+    "equation": "(0.55*( (B - (0.2126 * R + 0.7152 * G + 0.0722 * B)) / (1.0 - 0.0722))) - (0.55*( (R - (0.2126 * R + 0.7152 * G + 0.0722 * B)) / (1.0 - 0.2126)))",
+    "band": "CIELab"
+  },
+  "L*": {
+    "index": "L*",
+    "equation": "(0.2126 * R + 0.7152 * G + 0.0722 * B)",
+    "band": "CIELab"
+  },
+  "L*-a": {
+    "index": "L*-a",
+    "equation": "((0.2126 * R + 0.7152 * G + 0.0722 * B)) - (0.55*( (R - (0.2126 * R + 0.7152 * G + 0.0722 * B)) / (1.0 - 0.2126)))",
+    "band": "CIELab"
+  },
+  "L*-b": {
+    "index": "L*-b",
+    "equation": "((0.2126 * R + 0.7152 * G + 0.0722 * B)) - (0.55*( (B - (0.2126 * R + 0.7152 * G + 0.0722 * B)) / (1.0 - 0.0722)))",
+    "band": "CIELab"
+  },
+  "DGCI": {
+    "index": "DGCI",
+    "equation": "((h - 60)/60 + (1 - s/100) + (1 - b/100)) / 3",
+    "band": "HSB"
+  },
+  "B": {
+    "index": "B",
+    "equation": "B",
+    "band": "RGB"
+  },
+  "BGI": {
+    "index": "BGI",
+    "equation": "B/G",
+    "band": "RGB"
+  },
+  "BI": {
+    "index": "BI",
+    "equation": "sqrt((R^2 + G^2 + B^2) / 3)",
+    "band": "RGB"
+  },
+  "BI2": {
+    "index": "BI2",
+    "equation": "sqrt((R^2 + G^2 + B^2) / 3)",
+    "band": "RGB"
+  },
+  "CI": {
+    "index": "CI",
+    "equation": "((R - B) / R)",
+    "band": "RGB"
+  },
+  "CIVE": {
+    "index": "CIVE",
+    "equation": "0.441*R - 0.881*G + 0.385*B + 18.78745",
+    "band": "RGB"
+  },
+  "EGVI": {
+    "index": "EGVI",
+    "equation": "2*G-R-B",
+    "band": "RGB"
+  },
+  "ERVI": {
+    "index": "ERVI",
+    "equation": "((1.4*R)- G)",
+    "band": "RGB"
+  },
+  "G": {
+    "index": "G",
+    "equation": "G",
+    "band": "RGB"
+  },
+  "GB": {
+    "index": "GB",
+    "equation": "G / B",
+    "band": "RGB"
+  },
+  "GD": {
+    "index": "GD",
+    "equation": "G - (R+B) / 2",
+    "band": "RGB"
+  },
+  "GLAI": {
+    "index": "GLAI",
+    "equation": "(25 * (G - R) / (G + R - B) + 1.25)",
+    "band": "RGB"
+  },
+  "GLI": {
+    "index": "GLI",
+    "equation": "(2*G - R - B)/(2*G + R + B)",
+    "band": "RGB"
+  },
+  "GR": {
+    "index": "GR",
+    "equation": "G / R",
+    "band": "RGB"
+  },
+  "GRAY": {
+    "index": "GRAY",
+    "equation": "0.299 * R + 0.587 * G + 0.114 * B",
+    "band": "RGB"
+  },
+  "GRAY2": {
+    "index": "GRAY2",
+    "equation": "((R^2.2 + (1.5 * G)^2.2 + (0.6 * B)^2.2) / (1 + 1.5^2.2 + 0.6^2.2))^(1/2.2)",
+    "band": "RGB"
+  },
+  "HI": {
+    "index": "HI",
+    "equation": "(2*R-G-B)/(G-B)",
+    "band": "RGB"
+  },
+  "HUE": {
+    "index": "HUE",
+    "equation": "atan(2*(B-G-R)/30.5*(G-R))",
+    "band": "RGB"
+  },
+  "HUE2": {
+    "index": "HUE2",
+    "equation": "atan(2*(R-G-R)/30.5*(G-B))",
+    "band": "RGB"
+  },
+  "I": {
+    "index": "I",
+    "equation": "R + G + B",
+    "band": "RGB"
+  },
+  "L": {
+    "index": "L",
+    "equation": "(R + G + B) / 3",
+    "band": "RGB"
+  },
+  "MGVRI": {
+    "index": "MGVRI",
+    "equation": "(G^2-R^2)/(G^2+R^2)",
+    "band": "RGB"
+  },
+  "NB": {
+    "index": "NB",
+    "equation": "B / (R + G + B)",
+    "band": "RGB"
+  },
+  "NG": {
+    "index": "NG",
+    "equation": "G / (R + G + B)",
+    "band": "RGB"
+  },
+  "NGBDI": {
+    "index": "NGBDI",
+    "equation": "(G-B)/(G+B)",
+    "band": "RGB"
+  },
+  "NGRDI": {
+    "index": "NGRDI",
+    "equation": "(G-R)/(G+R)",
+    "band": "RGB"
+  },
+  "NR": {
+    "index": "NR",
+    "equation": "R / (R + G + B)",
+    "band": "RGB"
+  },
+  "R": {
+    "index": "R",
+    "equation": "R",
+    "band": "RGB"
+  },
+  "RB": {
+    "index": "RB",
+    "equation": "R / B",
+    "band": "RGB"
+  },
+  "RI": {
+    "index": "RI",
+    "equation": "(R^2 / (B * G^3))",
+    "band": "RGB"
+  },
+  "S": {
+    "index": "S",
+    "equation": "((R + G + B) - 3 * B) / (R + G + B)",
+    "band": "RGB"
+  },
+  "SAVI": {
+    "index": "SAVI",
+    "equation": "(1 + 0.5)*(G-R)/(G+R+0.5)",
+    "band": "RGB"
+  },
+  "SCI": {
+    "index": "SCI",
+    "equation": "(R - G) / (R + G)",
+    "band": "RGB"
+  },
+  "SHP": {
+    "index": "SHP",
+    "equation": "(2 * (R - G - B) / (G - B))",
+    "band": "RGB"
+  },
+  "SI": {
+    "index": "SI",
+    "equation": "(R-B)/(R+B)",
+    "band": "RGB"
+  },
+  "VARI": {
+    "index": "VARI",
+    "equation": "(G-R)/(G+R-B)",
+    "band": "RGB"
+  },
+  "BCC": {
+    "index": "BCC",
+    "equation": "B/(R+G+B)",
+    "band": "RGB"
+  },
+  "BRVI": {
+    "index": "BRVI",
+    "equation": "(B-R)/(B+R)",
+    "band": "RGB"
+  },
+  "GCC": {
+    "index": "GCC",
+    "equation": "G/(R+G+B)",
+    "band": "RGB"
+  },
+  "GRVI2": {
+    "index": "GRVI2",
+    "equation": "(G-R)/(G+R)",
+    "band": "RGB"
+  },
+  "IPCA": {
+    "index": "IPCA",
+    "equation": "0.994*abs(R-B) + 0.961*abs(G-B) + 0.914*abs(G-R)",
+    "band": "RGB"
+  },
+  "MVARI": {
+    "index": "MVARI",
+    "equation": "(G - B)/(G + R - B)",
+    "band": "RGB"
+  },
+  "NDI": {
+    "index": "NDI",
+    "equation": "128*((G - R)/(G + R) + 1)",
+    "band": "RGB"
+  },
+  "RCC": {
+    "index": "RCC",
+    "equation": "R/(R + G + B)",
+    "band": "RGB"
+  },
+  "RGBVI": {
+    "index": "RGBVI",
+    "equation": "(G**2 - (B * R))/(G**2 + (B * R))",
+    "band": "RGB"
+  },
+  "TGI": {
+    "index": "TGI",
+    "equation": "G - 0.39*R - 0.61*B",
+    "band": "RGB"
+  },
+  "VEG": {
+    "index": "VEG",
+    "equation": "G/(R^0.667 * B^0.334)",
+    "band": "RGB"
+  },
+  "vNDVI": {
+    "index": "vNDVI",
+    "equation": "0.5268 * (R^-0.1294*G^0.3389 * B^-0.3118)",
+    "band": "RGB"
+  },
+  "WI": {
+    "index": "WI",
+    "equation": "(G - B)/(R - G)",
+    "band": "RGB"
+  }
+}

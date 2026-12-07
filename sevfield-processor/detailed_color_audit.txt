@@ -1,0 +1,109 @@
+Total de imagens brutas: 9
+
+[1] Milho_B01_T05_P01_Planta_1_Baixeiro_Av_Endrio_2026_11_07T18_07_19_538Z.jpg
+  - Resolucao: 3000x4000 (12.0 MP) | Tamanho: 1528 KB
+  - Nitidez Laplaciana: 47.1 (Foco suave / micro-tremor)
+  - Luminosidade L* CIE: Media=62.0, Min=0.0, Max=89.8, DesvPad=13.4
+  - Croma C* CIE: Media=1.8, 95%=3.2
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 100.0%
+    * Verde Folha Sadia: 0.0%
+    * Lesoes/Necroses: 0.0%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 4.3%
+
+[2] Milho_B01_T05_P01_Planta_1_Baixeiro_Av_Endrio_2026_11_07T18_07_45_105Z_DUP2.jpg
+  - Resolucao: 3000x4000 (12.0 MP) | Tamanho: 1639 KB
+  - Nitidez Laplaciana: 53.7 (Foco suave / micro-tremor)
+  - Luminosidade L* CIE: Media=61.7, Min=0.0, Max=89.0, DesvPad=16.8
+  - Croma C* CIE: Media=3.4, 95%=21.9
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 94.2%
+    * Verde Folha Sadia: 0.0%
+    * Lesoes/Necroses: 5.6%
+    * Pele / Dedos: 0.2%
+    * Marcadores ArUco (Preto acromatico): 3.8%
+
+[3] Milho_B01_T06_P02_Planta_1_Baixeiro_Av_Endrio_2026_11_07T20_59_30_576Z.jpg
+  - Resolucao: 4000x3000 (12.0 MP) | Tamanho: 2044 KB
+  - Nitidez Laplaciana: 60.2 (Foco suave / micro-tremor)
+  - Luminosidade L* CIE: Media=43.5, Min=0.0, Max=86.7, DesvPad=27.3
+  - Croma C* CIE: Media=16.6, 95%=25.3
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 32.7%
+    * Verde Folha Sadia: 4.1%
+    * Lesoes/Necroses: 0.3%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 27.3%
+
+[4] Milho_B01_T06_P02_Planta_1_Baixeiro_Av_Endrio_2026_11_07T21_00_00_530Z.jpg
+  - Resolucao: 4000x3000 (12.0 MP) | Tamanho: 2435 KB
+  - Nitidez Laplaciana: 132.0 (Nitida)
+  - Luminosidade L* CIE: Media=40.5, Min=0.0, Max=99.6, DesvPad=27.7
+  - Croma C* CIE: Media=15.4, 95%=26.2
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 45.8%
+    * Verde Folha Sadia: 1.8%
+    * Lesoes/Necroses: 0.3%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 37.6%
+
+[5] Milho_B01_T06_P02_Planta_1_Baixeiro_Av_Endrio_2026_11_07T21_00_11_832Z_DUP2.jpg
+  - Resolucao: 4000x3000 (12.0 MP) | Tamanho: 2178 KB
+  - Nitidez Laplaciana: 79.4 (Foco suave / micro-tremor)
+  - Luminosidade L* CIE: Media=42.8, Min=0.0, Max=87.5, DesvPad=28.8
+  - Croma C* CIE: Media=16.7, 95%=26.5
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 35.7%
+    * Verde Folha Sadia: 2.5%
+    * Lesoes/Necroses: 0.9%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 28.9%
+
+[6] Milho_B01_T06_P02_Planta_1_Baixeiro_Av_Endrio_2026_11_07T21_01_10_361Z_DUP2.jpg
+  - Resolucao: 4000x3000 (12.0 MP) | Tamanho: 2667 KB
+  - Nitidez Laplaciana: 191.3 (Nitida)
+  - Luminosidade L* CIE: Media=42.3, Min=0.0, Max=90.6, DesvPad=23.3
+  - Croma C* CIE: Media=16.2, 95%=26.7
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 33.6%
+    * Verde Folha Sadia: 2.2%
+    * Lesoes/Necroses: 1.9%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 21.8%
+
+[7] Milho_B01_T06_P02_Planta_1_Médio_Av_Endrio_2026_11_07T21_01_36_401Z.jpg
+  - Resolucao: 3000x4000 (12.0 MP) | Tamanho: 2693 KB
+  - Nitidez Laplaciana: 177.5 (Nitida)
+  - Luminosidade L* CIE: Media=35.5, Min=0.0, Max=93.7, DesvPad=23.0
+  - Croma C* CIE: Media=15.1, 95%=28.3
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 47.6%
+    * Verde Folha Sadia: 2.7%
+    * Lesoes/Necroses: 1.5%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 33.9%
+
+[8] Milho_B01_T06_P02_Planta_1_Médio_Av_Endrio_2026_11_07T21_02_47_664Z_DUP2.jpg
+  - Resolucao: 3000x4000 (12.0 MP) | Tamanho: 2646 KB
+  - Nitidez Laplaciana: 153.7 (Nitida)
+  - Luminosidade L* CIE: Media=34.1, Min=0.0, Max=86.3, DesvPad=23.3
+  - Croma C* CIE: Media=13.2, 95%=21.2
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 42.8%
+    * Verde Folha Sadia: 0.6%
+    * Lesoes/Necroses: 2.4%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 27.0%
+
+[9] Milho_B01_T06_P02_Planta_1_Médio_Av_Endrio_2026_11_07T21_03_19_056Z_DUP2.jpg
+  - Resolucao: 3000x4000 (12.0 MP) | Tamanho: 2742 KB
+  - Nitidez Laplaciana: 184.5 (Nitida)
+  - Luminosidade L* CIE: Media=37.7, Min=0.0, Max=88.6, DesvPad=23.2
+  - Croma C* CIE: Media=15.9, 95%=24.0
+  - Proporcoes estimadas:
+    * Fundo/Papel (C* < 12): 26.2%
+    * Verde Folha Sadia: 9.3%
+    * Lesoes/Necroses: 3.6%
+    * Pele / Dedos: 0.0%
+    * Marcadores ArUco (Preto acromatico): 13.5%

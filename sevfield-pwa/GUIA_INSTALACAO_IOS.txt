@@ -1,0 +1,82 @@
+================================================================================
+  SEVFIELD v1.2.4 — GUIA DE INSTALAÇÃO NO iOS (iPhone / iPad) — 100% OFFLINE
+================================================================================
+
+O SevField para iOS funciona como um PWA (Aplicativo Web Progressivo) offline,
+sem precisar de Mac, sem Xcode e sem pagar conta Apple Developer.
+
+Ele é 100% compatível com os arquivos ZIP, CSV e JSON do SevField Android
+(incluindo Soja_ex2_Dados_Severidade.zip e soja_exe_1_Dados_Severidade.zip).
+
+--------------------------------------------------------------------------------
+PASSO 1 — PUBLICAR A PASTA EM UM LINK HTTPS (LEVA 30 SEGUNDOS, GRATUITO)
+--------------------------------------------------------------------------------
+O Safari do iOS exige que o app seja aberto uma primeira vez em HTTPS para
+liberar o modo offline e o ícone na Tela de Início.
+
+Opção mais rápida (Netlify Drop — gratuito, sem instalar nada):
+1. No computador, acesse: https://app.netlify.com/drop
+2. Arraste a pasta inteira "sevfield-pwa" para a área indicada no site.
+3. Em poucos segundos o site vai gerar um link HTTPS
+   (ex: https://sevfield-campo.netlify.app).
+   * Dica: crie uma conta gratuita no Netlify para o link não expirar em 1 hora
+     e poder personalizar o nome do link!
+
+Alternativas gratuitas (também funcionam):
+- Vercel (https://vercel.com) ou Cloudflare Pages (https://pages.cloudflare.com)
+- GitHub Pages (publicando a pasta sevfield-pwa no repositório)
+
+--------------------------------------------------------------------------------
+PASSO 2 — INSTALAR NO iPHONE OU iPAD (USANDO O SAFARI)
+--------------------------------------------------------------------------------
+1. Envie o link HTTPS gerado no Passo 1 para o iPhone/iPad (via WhatsApp, etc.).
+2. IMPORTANTE: Abra o link no navegador SAFARI (não use o navegador interno
+   do WhatsApp nem o Chrome).
+3. Na barra inferior do Safari, toque no botão COMPARTILHAR
+   (ícone de quadrado com uma seta apontando para cima).
+4. Role o menu para baixo e toque em:
+   "Adicionar à Tela de Início"
+5. Confirme o nome "SevField" e toque em "Adicionar" (canto superior direito).
+
+--------------------------------------------------------------------------------
+PASSO 3 — ATIVAR O MODO 100% OFFLINE ANTES DE IR A CAMPO
+--------------------------------------------------------------------------------
+1. Na Tela de Início do iPhone/iPad, toque no ícone novo do SevField.
+2. Aguarde abrir com internet ligada (basta 3 segundos para salvar todo o app
+   no cache interno do aparelho).
+3. Teste opcional: ative o Modo Avião, feche e abra o SevField — ele abrirá
+   normalmente sem internet!
+
+--------------------------------------------------------------------------------
+PASSO 4 — CARREGAR OS 2 EXPERIMENTOS (Soja_ex2 e soja_exe_1) NO iPHONE
+--------------------------------------------------------------------------------
+1. Envie os arquivos "Soja_ex2_Dados_Severidade.zip" e
+   "soja_exe_1_Dados_Severidade.zip" para o iPhone (WhatsApp ou Arquivos/iCloud)
+   e salve-os em "Arquivos" (Files).
+2. Abra o SevField no iPhone e toque em "Importar Ensaio" (ou no ícone de
+   download no canto superior direito).
+3. Em "1. Selecionar arquivo (.zip ou .json)", escolha o arquivo ZIP do ensaio.
+   * Opcional: preencha o campo de nome (ex: "Soja_ex2 - Av. 2").
+4. Pronto! O app lê o croqui exato (64 parcelas, 4 blocos, 16 tratamentos e
+   estratificação) já ZERADO (0%), pronto para a nova avaliação!
+5. Repita para o segundo experimento — você alterna entre os dois tocando nos
+   botões em "Ensaios Cadastrados" na tela inicial.
+
+--------------------------------------------------------------------------------
+PASSO 5 — EDITAR TRATAMENTOS, ZERAR / NOVA AVALIAÇÃO E EXPORTAR
+--------------------------------------------------------------------------------
+- Editar Nomes dos Tratamentos:
+  Toque em "Editar Tratamentos" (na tela inicial ou no croqui) para corrigir
+  qualquer tratamento em lote, ou toque no título do tratamento com ícone de
+  lápis durante a avaliação da parcela.
+
+- Próximas Avaliações (Av. 3, Av. 4...):
+  Toque em "Nova Av. / Zerar" e escolha:
+  * "Nova Avaliação" (Recomendado): clona o croqui zerado mantendo o histórico.
+  * "Zerar Atual": limpa as notas do ensaio atual mantendo o mesmo croqui.
+
+- Exportar Dados após a Avaliação:
+  Toque em "Exportar Dados" -> "Exportar Dados de Severidade (.ZIP)".
+  O iPhone abrirá o menu nativo para enviar direto no WhatsApp, Google Drive,
+  AirDrop ou salvar em Arquivos — no mesmo formato do SevField Android!
+================================================================================

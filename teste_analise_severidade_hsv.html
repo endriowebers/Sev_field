@@ -1,0 +1,1367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SevField Lab Desktop — Análise Local de Imagens e Severidade Foliar (ArUco + HSV + NGRDI/pliman)</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090D16;
+      --surface: #111827;
+      --card: #1E293B;
+      --border: #334155;
+      --primary: #10B981;
+      --primary-dark: #059669;
+      --accent: #3B82F6;
+      --warning: #FACC15;
+      --danger: #EF4444;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    /* Topbar */
+    .topbar {
+      background: rgba(17, 24, 39, 0.95);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10B981, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+
+    .brand h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 20px;
+      font-weight: 800;
+      color: #FFF;
+    }
+
+    .brand p {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .top-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #FFF;
+    }
+
+    .btn-accent:hover {
+      background: #2563EB;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background: #1E293B;
+      color: #E2E8F0;
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #334155;
+    }
+
+    /* Layout Container */
+    .workspace {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 22px 24px 60px;
+    }
+
+    /* Dropzone for User's Own Files */
+    .dropzone {
+      border: 2px dashed #3B82F6;
+      background: linear-gradient(180deg, rgba(59, 130, 246, 0.08) 0%, rgba(16, 185, 129, 0.05) 100%);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      transition: all 0.2s;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.16);
+      transform: scale(1.005);
+    }
+
+    .dropzone-info h3 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 17px;
+      color: #FFF;
+      margin-bottom: 4px;
+    }
+
+    .dropzone-info p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .dropzone-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr 370px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 1240px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      color: #FFF;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Left Sidebar: File Queue & Sample List */
+    .sample-list {
+      max-height: 540px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-right: 4px;
+    }
+
+    .sample-item {
+      background: #0F172A;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: all 0.15s;
+    }
+
+    .sample-item:hover {
+      border-color: #64748B;
+    }
+
+    .sample-item.active {
+      border-color: var(--primary);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .sample-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #F8FAFC;
+      word-break: break-all;
+    }
+
+    .sample-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sample-sev-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #34D399;
+      white-space: nowrap;
+      margin-left: 8px;
+    }
+
+    /* Center: Dual / Triple Canvas Viewport */
+    .viewport-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .pill-tabs {
+      display: flex;
+      background: #0F172A;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 4px;
+    }
+
+    .pill-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .pill-tab.active {
+      background: var(--primary);
+      color: #FFF;
+    }
+
+    .canvases-stage {
+      background: #060911;
+      border: 1px solid #1E293B;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      min-height: 410px;
+    }
+
+    .canvas-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-box-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #CBD5E1;
+      margin-bottom: 8px;
+      background: #1E293B;
+      padding: 4px 12px;
+      border-radius: 99px;
+    }
+
+    canvas {
+      border-radius: 8px;
+      border: 1px solid #334155;
+      max-width: 100%;
+      height: auto;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    }
+
+    .legend-bar {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #E2E8F0;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    /* Right Column: Metrics & Algorithm Controls */
+    .big-severity-box {
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .big-sev-num {
+      font-family: 'Outfit', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .comp-bar {
+      height: 10px;
+      border-radius: 5px;
+      overflow: hidden;
+      display: flex;
+      background: #0F172A;
+      margin-bottom: 14px;
+    }
+
+    .metrics-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .metric-card {
+      background: #0F172A;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .metric-card small {
+      font-size: 11px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .metric-card strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 16px;
+      color: #FFF;
+      display: block;
+      margin-top: 2px;
+    }
+
+    .control-group {
+      margin-bottom: 12px;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: #E2E8F0;
+      margin-bottom: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    select {
+      width: 100%;
+      background: #0F172A;
+      color: #FFF;
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    /* Results Table Section */
+    .table-wrapper {
+      overflow-x: auto;
+      max-height: 380px;
+      overflow-y: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: left;
+    }
+
+    th {
+      background: #0F172A;
+      color: var(--muted);
+      font-weight: 700;
+      padding: 10px 12px;
+      position: sticky;
+      top: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(51, 65, 85, 0.5);
+      color: #E2E8F0;
+    }
+
+    tr:hover td {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Barra Superior -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">🌿</div>
+      <div>
+        <h1>SevField Lab Desktop — Analisador Local de Imagens Foliares</h1>
+        <p>Processamento em Lote no Computador • Segmentação HSV + Índices Espectrais (NGRDI / pliman) + Escala ArUco
+          (cm²)</p>
+      </div>
+    </div>
+
+    <div class="top-actions">
+      <button class="btn btn-outline" onclick="loadDemoBatch()">
+        🧪 Carregar Lote de Demonstração (5 Folhas)
+      </button>
+      <button class="btn btn-primary" onclick="exportResultsCsv()">
+        📥 Exportar Planilha de Resultados (.CSV / Excel)
+      </button>
+      <button class="btn btn-accent" onclick="downloadCurrentMaskPng()">
+        🖼️ Salvar Máscara Segmentada (.PNG)
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- Área de Upload de Dados Próprios do Usuário -->
+    <div class="dropzone" id="dropzone">
+      <div class="dropzone-info">
+        <h3>📂 Carregue Suas Próprias Imagens de Folhas ou Pasta do Experimento</h3>
+        <p>Arraste e solte suas fotos (<b>.JPG, .PNG</b>) e/ou o arquivo <b>metadata.csv</b> aqui, ou use os botões ao
+          lado para selecionar do seu computador.</p>
+      </div>
+      <div class="dropzone-buttons">
+        <label class="btn btn-accent">
+          📸 Selecionar Fotos (.JPG / .PNG)
+          <input type="file" id="inputPhotos" accept="image/*" multiple style="display:none" />
+        </label>
+        <label class="btn btn-primary">
+          📁 Selecionar Pasta Inteira de Imagens
+          <input type="file" id="inputFolder" webkitdirectory directory multiple style="display:none" />
+        </label>
+        <label class="btn btn-outline">
+          📄 Anexar metadata.csv (Opcional)
+          <input type="file" id="inputCsv" accept=".csv" style="display:none" />
+        </label>
+      </div>
+    </div>
+
+    <!-- Grade Principal de Trabalho -->
+    <div class="main-grid">
+
+      <!-- Coluna 1: Lista de Imagens Carregadas -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">
+            <span>📋 Amostras na Fila (<span id="countSamples">0</span>)</span>
+          </div>
+          <button class="btn btn-outline" style="padding:5px 10px; font-size:11px;" onclick="reprocessAllSamples()">
+            🔄 Reprocessar Lote
+          </button>
+        </div>
+        <div class="sample-list" id="sampleList"></div>
+      </div>
+
+      <!-- Coluna 2: Visualizador Interativo (Original + Máscara Segmentada + Contorno pliman) -->
+      <div class="card">
+        <div class="viewport-toolbar">
+          <div class="card-title" id="currentSampleTitle">Amostra Selecionada</div>
+          <div class="pill-tabs">
+            <button class="pill-tab active" onclick="setDisplayMode('split', this)">Lado a Lado</button>
+            <button class="pill-tab" onclick="setDisplayMode('contour', this)">Contorno Lesões (pliman)</button>
+            <button class="pill-tab" onclick="setDisplayMode('mask', this)">Máscara Falsas Cores</button>
+          </div>
+        </div>
+
+        <div class="canvases-stage">
+          <div class="canvas-box" id="boxOrig">
+            <span class="canvas-box-title" id="captionLeft">1. Imagem Original / Contorno</span>
+            <canvas id="canvasOrig" width="360" height="480"></canvas>
+          </div>
+          <div class="canvas-box" id="boxMask">
+            <span class="canvas-box-title">2. Segmentação (Sadio / Clorose / Necrose)</span>
+            <canvas id="canvasMask" width="360" height="480"></canvas>
+          </div>
+        </div>
+
+        <div class="legend-bar">
+          <div class="legend-item"><span class="dot" style="background:#10B981"></span> Folha Sadia (<span
+              id="legHealthy">0%</span>)</div>
+          <div class="legend-item"><span class="dot" style="background:#FACC15"></span> Halo Clorótico (<span
+              id="legChlor">0%</span>)</div>
+          <div class="legend-item"><span class="dot" style="background:#EF4444"></span> Necrose / Lesão (<span
+              id="legNecr">0%</span>)</div>
+          <div class="legend-item"><span class="dot" style="background:#3B82F6"></span> Marcador ArUco / Escala</div>
+          <div class="legend-item"><span class="dot" style="background:#1E293B; border:1px solid #475569"></span> Fundo
+            Isolado</div>
+        </div>
+      </div>
+
+      <!-- Coluna 3: Laudo da Folha e Parâmetros do Algoritmo -->
+      <div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 Diagnóstico da Folha</div>
+            <span id="perfTime" class="mono" style="font-size:11px; color:#34D399;">⚡ 5 ms</span>
+          </div>
+
+          <div class="big-severity-box">
+            <div>
+              <small style="color:var(--muted); font-size:11px; font-weight:700;">SEVERIDADE ESTIMADA</small>
+              <div class="big-sev-num" id="valSeverity">0.00%</div>
+              <small style="color:#34D399; font-size:12px; font-weight:600;" id="valHealthySub">100.0% área foliar
+                sadia</small>
+            </div>
+            <div id="badgeClass"
+              style="padding:6px 12px; border-radius:99px; font-size:12px; font-weight:800; background:#065F46; color:#6EE7B7;">
+              Sadia
+            </div>
+          </div>
+
+          <div class="comp-bar">
+            <div id="barH" style="background:#10B981; width:85%"></div>
+            <div id="barC" style="background:#FACC15; width:8%"></div>
+            <div id="barN" style="background:#EF4444; width:7%"></div>
+          </div>
+
+          <div class="metrics-2x2">
+            <div class="metric-card">
+              <small>Área Total da Folha</small>
+              <strong id="valLeafCm2">0.00 cm²</strong>
+              <small id="valLeafMm2">0 mm²</small>
+            </div>
+            <div class="metric-card">
+              <small>Área Total Lesionada</small>
+              <strong id="valLesionCm2" style="color:#F87171;">0.00 cm²</strong>
+              <small id="valLesionMm2">0 mm²</small>
+            </div>
+            <div class="metric-card">
+              <small>Necrose vs Clorose</small>
+              <strong id="valPartition" style="font-size:13px;">0% / 0%</strong>
+              <small>Dentro do limbo foliar</small>
+            </div>
+            <div class="metric-card">
+              <small>Escala Métrica</small>
+              <strong id="valScale" style="color:#60A5FA; font-size:14px;">1.071 mm/px</strong>
+              <small id="valScaleSource">Padrão Prancheta A4</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">⚙️ Motor e Calibração Espectral</div>
+          </div>
+
+          <label style="font-size:12px; font-weight:700; color:var(--muted); display:block; margin-bottom:4px;">
+            Método de Segmentação:
+          </label>
+          <select id="selMethod" onchange="onMethodChange()">
+            <option value="hsv_rust">1. HSV + NGRDI Híbrido — Ferrugem / Mancha-Alvo (Padrão)</option>
+            <option value="pliman_ngrdi">2. Índice NGRDI + Canal B (Compatível com R pliman)</option>
+            <option value="hsv_cercospora">3. Cercosporiose / Helmintosporiose (Lesões Necróticas)</option>
+            <option value="hsv_mildew">4. Oídio (Micélio Branco-Acinzentado)</option>
+          </select>
+
+          <div class="control-group">
+            <label>
+              <span>Corte Clorose → Verde Sadio (Hue Mínimo)</span>
+              <span id="lblHueHealthy" class="mono">64°</span>
+            </label>
+            <input type="range" id="rngHueHealthy" min="40" max="95" value="64" oninput="onSliderChange()" />
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>Corte Necrose → Halo Amarelo (Hue)</span>
+              <span id="lblHueChlor" class="mono">34°</span>
+            </label>
+            <input type="range" id="rngHueChlor" min="12" max="58" value="34" oninput="onSliderChange()" />
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>Índice NGRDI Limiar (Verde vs Lesão)</span>
+              <span id="lblNgrdi" class="mono">0.00</span>
+            </label>
+            <input type="range" id="rngNgrdi" min="-25" max="25" value="0" oninput="onSliderChange()" />
+          </div>
+
+          <div class="control-group">
+            <label>
+              <span>Isolamento do Fundo (Saturação Mínima %)</span>
+              <span id="lblSatMin" class="mono">16%</span>
+            </label>
+            <input type="range" id="rngSatMin" min="4" max="50" value="16" oninput="onSliderChange()" />
+          </div>
+
+          <button class="btn btn-outline" style="width:100%; justify-content:center; margin-top:6px;"
+            onclick="reprocessAllSamples()">
+            ⚡ Aplicar Limiares a Todas as Fotos da Fila
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Tabela Consolidada de Resultados do Lote (Estilo pliman + SevField) -->
+    <div class="card" style="margin-top: 8px;">
+      <div class="card-header">
+        <div class="card-title">📑 Tabela Consolidada de Severidade do Lote (Pronta para R / Excel)</div>
+        <div style="display:flex; gap:10px;">
+          <button class="btn btn-primary" style="padding:7px 14px; font-size:12px;" onclick="exportResultsCsv()">
+            📥 Baixar Tabela .CSV (Separador ;)
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Arquivo / Amostra</th>
+              <th>Bloco</th>
+              <th>Tratamento</th>
+              <th>Parcela</th>
+              <th>Estrato</th>
+              <th>Severidade (%)</th>
+              <th>Necrose (%)</th>
+              <th>Clorose (%)</th>
+              <th>Sadio (%)</th>
+              <th>Área Folha (cm²)</th>
+              <th>Área Lesão (cm²)</th>
+            </tr>
+          </thead>
+          <tbody id="resultsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Estado Global do Aplicativo Desktop Local
+    let samples = [];
+    let selectedIndex = 0;
+    let displayMode = 'split'; // 'split' | 'contour' | 'mask'
+    let metadataMap = {}; // Mapa opcional Nome_Arquivo -> linha do metadata.csv
+
+    const canvasOrig = document.getElementById('canvasOrig');
+    const ctxOrig = canvasOrig.getContext('2d');
+    const canvasMask = document.getElementById('canvasMask');
+    const ctxMask = canvasMask.getContext('2d');
+
+    const DEMO_SCENARIOS = [
+      {
+        name: 'exe1_B01_T01_P01_Medio_Folha1.png',
+        block: '1', trt: 'T1 - Fungicida Padrão', plot: '1', stratum: 'Médio › Folha 1',
+        spots: [{ x: 0.22, y: -0.15, r: 0.032, halo: 1.35 }]
+      },
+      {
+        name: 'exe1_B01_T02_P02_Baixeiro_Folha1.png',
+        block: '1', trt: 'T2 - Biofungicida Bac A', plot: '2', stratum: 'Baixeiro › Folha 1',
+        spots: [
+          { x: -0.26, y: -0.30, r: 0.075, halo: 1.55 },
+          { x: 0.22, y: -0.18, r: 0.07, halo: 1.5 },
+          { x: -0.10, y: 0.16, r: 0.08, halo: 1.6 },
+          { x: 0.28, y: 0.28, r: 0.065, halo: 1.5 }
+        ]
+      },
+      {
+        name: 'exe1_B01_T03_P03_Medio_Folha2.png',
+        block: '1', trt: 'T3 - Biofungicida Bac B', plot: '3', stratum: 'Médio › Folha 2',
+        spots: [
+          { x: -0.32, y: -0.42, r: 0.12, halo: 1.75 },
+          { x: 0.26, y: -0.35, r: 0.115, halo: 1.7 },
+          { x: -0.05, y: -0.12, r: 0.13, halo: 1.8 },
+          { x: -0.38, y: 0.14, r: 0.11, halo: 1.7 },
+          { x: 0.34, y: 0.12, r: 0.125, halo: 1.75 },
+          { x: -0.14, y: 0.38, r: 0.12, halo: 1.75 }
+        ]
+      },
+      {
+        name: 'exe1_B01_T04_P04_Baixeiro_Folha1.png',
+        block: '1', trt: 'T4 - Dose Reduzida', plot: '4', stratum: 'Baixeiro › Folha 1',
+        spots: [
+          { x: -0.3, y: -0.4, r: 0.165, halo: 1.85 },
+          { x: 0.28, y: -0.32, r: 0.16, halo: 1.85 },
+          { x: 0.0, y: 0.0, r: 0.185, halo: 1.9 },
+          { x: -0.34, y: 0.22, r: 0.155, halo: 1.8 },
+          { x: 0.32, y: 0.26, r: 0.165, halo: 1.85 }
+        ]
+      },
+      {
+        name: 'exe1_B01_T05_P05_Baixeiro_Folha2.png',
+        block: '1', trt: 'T5 - Testemunha Absoluta', plot: '5', stratum: 'Baixeiro › Folha 2',
+        spots: [
+          { x: -0.32, y: -0.45, r: 0.22, halo: 1.95 },
+          { x: 0.28, y: -0.42, r: 0.21, halo: 1.95 },
+          { x: -0.36, y: -0.05, r: 0.23, halo: 1.95 },
+          { x: 0.04, y: -0.08, r: 0.24, halo: 2.0 },
+          { x: 0.36, y: 0.02, r: 0.22, halo: 1.95 },
+          { x: -0.28, y: 0.36, r: 0.22, halo: 1.95 },
+          { x: 0.24, y: 0.4, r: 0.22, halo: 1.95 }
+        ]
+      }
+    ];
+
+    const ARUCO_GRIDS = [
+      [[0, 0, 0, 0, 0, 0], [0, 1, 0, 1, 1, 0], [0, 0, 1, 0, 1, 0], [0, 0, 0, 1, 1, 0], [0, 0, 0, 1, 0, 0], [0, 0, 0, 0, 0, 0]],
+      [[0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 0, 0], [0, 1, 1, 1, 1, 0], [0, 1, 0, 0, 1, 0], [0, 1, 0, 1, 0, 0], [0, 0, 0, 0, 0, 0]],
+      [[0, 0, 0, 0, 0, 0], [0, 0, 0, 1, 1, 0], [0, 0, 0, 1, 1, 0], [0, 0, 0, 1, 0, 0], [0, 1, 1, 0, 1, 0], [0, 0, 0, 0, 0, 0]],
+      [[0, 0, 0, 0, 0, 0], [0, 1, 0, 0, 1, 0], [0, 1, 0, 0, 1, 0], [0, 0, 1, 0, 0, 0], [0, 0, 1, 1, 0, 0], [0, 0, 0, 0, 0, 0]]
+    ];
+
+    function rgbToHsv(r, g, b) {
+      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
+      const v = (max / 255) * 100;
+      const s = max === 0 ? 0 : (d / max) * 100;
+      let h = 0;
+      if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h = Math.round(h * 60);
+        if (h < 0) h += 360;
+      }
+      return [h, s, v];
+    }
+
+    function createDemoImageData(sc, W = 360, H = 480) {
+      const off = document.createElement('canvas');
+      off.width = W; off.height = H;
+      const ctx = off.getContext('2d');
+      const imgData = ctx.createImageData(W, H);
+      const data = imgData.data;
+
+      for (let i = 0; i < W * H; i++) {
+        data[i * 4] = 107; data[i * 4 + 1] = 114; data[i * 4 + 2] = 128; data[i * 4 + 3] = 255;
+      }
+
+      const markerPx = 54, quietPx = 8, boxPx = 70, cellPx = 9;
+      const corners = [
+        { x: 22, y: 22, g: ARUCO_GRIDS[0] },
+        { x: W - 22 - boxPx, y: 22, g: ARUCO_GRIDS[1] },
+        { x: 22, y: H - 22 - boxPx, g: ARUCO_GRIDS[2] },
+        { x: W - 22 - boxPx, y: H - 22 - boxPx, g: ARUCO_GRIDS[3] }
+      ];
+
+      corners.forEach(pos => {
+        for (let dy = 0; dy < boxPx; dy++) {
+          for (let dx = 0; dx < boxPx; dx++) {
+            const idx = ((pos.y + dy) * W + (pos.x + dx)) * 4;
+            data[idx] = 255; data[idx + 1] = 255; data[idx + 2] = 255;
+          }
+        }
+        for (let r = 0; r < 6; r++) {
+          for (let c = 0; c < 6; c++) {
+            const v = pos.g[r][c] ? 255 : 0;
+            for (let dy = 0; dy < cellPx; dy++) {
+              for (let dx = 0; dx < cellPx; dx++) {
+                const idx = ((pos.y + quietPx + r * cellPx + dy) * W + (pos.x + quietPx + c * cellPx + dx)) * 4;
+                data[idx] = v; data[idx + 1] = v; data[idx + 2] = v;
+              }
+            }
+          }
+        }
+      });
+
+      const cx = W * 0.5, cy = H * 0.5, rx = W * 0.28, ry = H * 0.31;
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const ny = (y - cy) / ry;
+          if (ny < -1 || ny > 1) continue;
+          const profile = Math.sqrt(Math.max(0, 1 - ny * ny)) * (1 - 0.18 * ny);
+          const nx = (x - cx) / rx;
+          if (Math.abs(nx) <= profile) {
+            const idx = (y * W + x) * 4;
+            const isVein = Math.abs(nx) < 0.022 && ny > -0.85;
+            let r = isVein ? 74 : 42;
+            let g = isVein ? 168 : 138 - Math.round(Math.abs(nx) * 22);
+            let b = isVein ? 58 : 44;
+
+            let necr = false, chlor = false;
+            for (const s of sc.spots) {
+              const d = Math.hypot(nx - s.x, ny - s.y);
+              if (d <= s.r) { necr = true; break; }
+              else if (d <= s.r * s.halo) chlor = true;
+            }
+            if (necr) { r = 148; g = 72; b = 24; }
+            else if (chlor) { r = 218; g = 188; b = 34; }
+            data[idx] = r; data[idx + 1] = g; data[idx + 2] = b;
+          }
+        }
+      }
+      ctx.putImageData(imgData, 0, 0);
+      return off;
+    }
+
+    // Extrai metadados automaticamente do nome do arquivo (padrão SevField ou pliman)
+    function parseFilenameMeta(filename) {
+      if (metadataMap[filename]) return metadataMap[filename];
+
+      const bMatch = filename.match(/_B(\d+)/i);
+      const tMatch = filename.match(/_T(\d+)/i);
+      const pMatch = filename.match(/_P(\d+)/i);
+      const parts = filename.replace(/\.[^.]+$/, '').split('_');
+
+      return {
+        block: bMatch ? bMatch[1] : '1',
+        trt: tMatch ? `T${Number(tMatch[1])}` : (parts[1] || 'T1'),
+        plot: pMatch ? pMatch[1] : '1',
+        stratum: parts.slice(4, 6).join(' › ') || 'Folha Inteira'
+      };
+    }
+
+    function analyzeSampleObject(sample) {
+      const t0 = performance.now();
+      const W = 360, H = 480;
+
+      const tempCanvas = document.createElement('canvas');
+      tempCanvas.width = W; tempCanvas.height = H;
+      const tCtx = tempCanvas.getContext('2d');
+      tCtx.drawImage(sample.imageSource, 0, 0, W, H);
+
+      const src = tCtx.getImageData(0, 0, W, H).data;
+      const maskData = new Uint8ClampedArray(W * H * 4);
+      const classMap = new Uint8Array(W * H); // 0=bg, 1=healthy, 2=chlorosis, 3=necrosis, 4=aruco
+
+      const method = document.getElementById('selMethod').value;
+      const healthyHueMin = Number(document.getElementById('rngHueHealthy').value);
+      const chlorHueMin = Number(document.getElementById('rngHueChlor').value);
+      const ngrdiCut = Number(document.getElementById('rngNgrdi').value) / 100;
+      const minSat = Number(document.getElementById('rngSatMin').value);
+
+      let healthyPx = 0, chlorPx = 0, necrPx = 0;
+
+      for (let y = 0; y < H; y++) {
+        for (let x = 0; x < W; x++) {
+          const i = y * W + x;
+          const idx = i * 4;
+          const r = src[idx], g = src[idx + 1], b = src[idx + 2];
+
+          const inDemoAruco = sample.isDemo && (
+            (x >= 20 && x <= 94 && y >= 20 && y <= 94) ||
+            (x >= W - 94 && x <= W - 20 && y >= 20 && y <= 94) ||
+            (x >= 20 && x <= 94 && y >= H - 94 && y <= H - 20) ||
+            (x >= W - 94 && x <= W - 20 && y >= H - 94 && y <= H - 20)
+          );
+
+          if (inDemoAruco) {
+            classMap[i] = 4;
+            maskData[idx] = 59; maskData[idx + 1] = 130; maskData[idx + 2] = 246; maskData[idx + 3] = 255;
+            continue;
+          }
+
+          const [h, s, v] = rgbToHsv(r, g, b);
+
+          // Isolamento de fundo (Azul cromático, Branco estourado, Cinza neutro ou Preto)
+          const isBlueBg = (h >= 185 && h <= 265 && s > 18);
+          const isWhiteOrGrayBg = (s < minSat || v < 10 || v > 96);
+
+          if (isBlueBg || isWhiteOrGrayBg) {
+            classMap[i] = 0;
+            maskData[idx] = 15; maskData[idx + 1] = 23; maskData[idx + 2] = 42; maskData[idx + 3] = 255;
+            continue;
+          }
+
+          // Índice Espectral NGRDI = (G - R) / (G + R) usado no pliman
+          const ngrdi = (g - r) / Math.max(1, g + r);
+
+          if (method === 'pliman_ngrdi') {
+            if (ngrdi > ngrdiCut && h >= healthyHueMin - 8) {
+              healthyPx++;
+              classMap[i] = 1;
+              maskData[idx] = 16; maskData[idx + 1] = 185; maskData[idx + 2] = 129; maskData[idx + 3] = 255;
+            } else if (ngrdi > ngrdiCut - 0.12 && h >= chlorHueMin) {
+              chlorPx++;
+              classMap[i] = 2;
+              maskData[idx] = 250; maskData[idx + 1] = 204; maskData[idx + 2] = 21; maskData[idx + 3] = 255;
+            } else {
+              necrPx++;
+              classMap[i] = 3;
+              maskData[idx] = 239; maskData[idx + 1] = 68; maskData[idx + 2] = 68; maskData[idx + 3] = 255;
+            }
+          } else {
+            // Híbrido HSV + NGRDI
+            if (h >= healthyHueMin && h <= 170 && ngrdi >= ngrdiCut - 0.08) {
+              healthyPx++;
+              classMap[i] = 1;
+              maskData[idx] = 16; maskData[idx + 1] = 185; maskData[idx + 2] = 129; maskData[idx + 3] = 255;
+            } else if (h >= chlorHueMin && h < healthyHueMin) {
+              chlorPx++;
+              classMap[i] = 2;
+              maskData[idx] = 250; maskData[idx + 1] = 204; maskData[idx + 2] = 21; maskData[idx + 3] = 255;
+            } else {
+              necrPx++;
+              classMap[i] = 3;
+              maskData[idx] = 239; maskData[idx + 1] = 68; maskData[idx + 2] = 68; maskData[idx + 3] = 255;
+            }
+          }
+        }
+      }
+
+      const lesionPx = chlorPx + necrPx;
+      const totalLeafPx = healthyPx + lesionPx;
+      const sevPct = totalLeafPx > 0 ? Number(((lesionPx / totalLeafPx) * 100).toFixed(2)) : 0;
+      const healthyPct = totalLeafPx > 0 ? Number((100 - sevPct).toFixed(2)) : 0;
+      const necrPct = totalLeafPx > 0 ? Number(((necrPx / totalLeafPx) * 100).toFixed(2)) : 0;
+      const chlorPct = totalLeafPx > 0 ? Number(((chlorPx / totalLeafPx) * 100).toFixed(2)) : 0;
+
+      const mmPerPx = 45.0 / 54.0;
+      const mm2PerPx = mmPerPx * mmPerPx;
+      const leafMm2 = Math.round(totalLeafPx * mm2PerPx);
+      const lesionMm2 = Math.round(lesionPx * mm2PerPx);
+
+      sample.result = {
+        sevPct,
+        healthyPct,
+        necrPct,
+        chlorPct,
+        leafMm2,
+        leafCm2: Number((leafMm2 / 100).toFixed(2)),
+        lesionMm2,
+        lesionCm2: Number((lesionMm2 / 100).toFixed(2)),
+        mmPerPx: Number(mmPerPx.toFixed(4)),
+        timeMs: Math.max(1, Math.round(performance.now() - t0)),
+        srcData: src,
+        maskData,
+        classMap,
+        W,
+        H
+      };
+    }
+
+    function renderSelectedSample() {
+      if (samples.length === 0) return;
+      const sample = samples[selectedIndex];
+      if (!sample.result) analyzeSampleObject(sample);
+      const res = sample.result;
+
+      document.getElementById('currentSampleTitle').textContent = `🌿 ${sample.name}`;
+      document.getElementById('perfTime').textContent = `⚡ ${res.timeMs} ms`;
+
+      // Desenha Canvas Esquerdo (Original ou Contorno Vermelho estilo pliman)
+      const origImg = ctxOrig.createImageData(res.W, res.H);
+      origImg.data.set(res.srcData);
+
+      if (displayMode === 'contour') {
+        document.getElementById('captionLeft').textContent = '1. Contorno de Lesões (Estilo pliman)';
+        const d = origImg.data;
+        const cm = res.classMap;
+        const W = res.W, H = res.H;
+        for (let y = 1; y < H - 1; y++) {
+          for (let x = 1; x < W - 1; x++) {
+            const i = y * W + x;
+            if (cm[i] === 2 || cm[i] === 3) {
+              // Se vizinho for sadio (1), desenha borda vermelha viva
+              if (cm[i - 1] === 1 || cm[i + 1] === 1 || cm[i - W] === 1 || cm[i + W] === 1) {
+                const idx = i * 4;
+                d[idx] = 255; d[idx + 1] = 20; d[idx + 2] = 20;
+              }
+            }
+          }
+        }
+      } else {
+        document.getElementById('captionLeft').textContent = '1. Imagem Original na Prancheta';
+      }
+      ctxOrig.putImageData(origImg, 0, 0);
+
+      // Desenha Canvas Direito (Máscara HSV)
+      const maskImg = ctxMask.createImageData(res.W, res.H);
+      maskImg.data.set(res.maskData);
+      ctxMask.putImageData(maskImg, 0, 0);
+
+      document.getElementById('boxOrig').style.display = displayMode === 'mask' ? 'none' : 'flex';
+
+      // Atualiza números
+      document.getElementById('valSeverity').textContent = res.sevPct.toFixed(2) + '%';
+      document.getElementById('valHealthySub').textContent = `${res.healthyPct.toFixed(2)}% área foliar sadia`;
+      document.getElementById('valLeafCm2').textContent = `${res.leafCm2} cm²`;
+      document.getElementById('valLeafMm2').textContent = `${res.leafMm2} mm²`;
+      document.getElementById('valLesionCm2').textContent = `${res.lesionCm2} cm²`;
+      document.getElementById('valLesionMm2').textContent = `${res.lesionMm2} mm²`;
+      document.getElementById('valPartition').textContent = `${res.necrPct}% Necr / ${res.chlorPct}% Clor`;
+      document.getElementById('valScale').textContent = `${res.mmPerPx} mm/px`;
+
+      document.getElementById('legHealthy').textContent = res.healthyPct + '%';
+      document.getElementById('legChlor').textContent = res.chlorPct + '%';
+      document.getElementById('legNecr').textContent = res.necrPct + '%';
+
+      document.getElementById('barH').style.width = res.healthyPct + '%';
+      document.getElementById('barC').style.width = res.chlorPct + '%';
+      document.getElementById('barN').style.width = res.necrPct + '%';
+
+      const badge = document.getElementById('badgeClass');
+      if (res.sevPct < 2) { badge.textContent = 'Sadia / Controle'; badge.style.background = '#065F46'; badge.style.color = '#6EE7B7'; }
+      else if (res.sevPct < 10) { badge.textContent = 'Infecção Inicial'; badge.style.background = '#713F12'; badge.style.color = '#FDE047'; }
+      else if (res.sevPct < 25) { badge.textContent = 'Moderada'; badge.style.background = '#7C2D12'; badge.style.color = '#FDBA74'; }
+      else { badge.textContent = 'Alta Severidade'; badge.style.background = '#7F1D1D'; badge.style.color = '#FCA5A5'; }
+    }
+
+    function renderSidebarAndTable() {
+      document.getElementById('countSamples').textContent = samples.length;
+      const listEl = document.getElementById('sampleList');
+      const tbody = document.getElementById('resultsTableBody');
+      listEl.innerHTML = '';
+      tbody.innerHTML = '';
+
+      samples.forEach((s, idx) => {
+        if (!s.result) analyzeSampleObject(s);
+        const r = s.result;
+
+        const item = document.createElement('div');
+        item.className = 'sample-item' + (idx === selectedIndex ? ' active' : '');
+        item.innerHTML = `
+          <div>
+            <div class="sample-name">${s.name}</div>
+            <div class="sample-meta">Bloco ${s.block} • ${s.trt} • Parcela ${s.plot}</div>
+          </div>
+          <div class="sample-sev-pill">${r.sevPct.toFixed(1)}%</div>
+        `;
+        item.onclick = () => {
+          selectedIndex = idx;
+          renderSidebarAndTable();
+          renderSelectedSample();
+        };
+        listEl.appendChild(item);
+
+        const tr = document.createElement('tr');
+        tr.style.cursor = 'pointer';
+        if (idx === selectedIndex) tr.style.background = 'rgba(16, 185, 129, 0.1)';
+        tr.onclick = item.onclick;
+        tr.innerHTML = `
+          <td class="mono">${idx + 1}</td>
+          <td style="font-weight:700;">${s.name}</td>
+          <td>${s.block}</td>
+          <td>${s.trt}</td>
+          <td>${s.plot}</td>
+          <td>${s.stratum}</td>
+          <td class="mono" style="color:#34D399; font-weight:800;">${r.sevPct.toFixed(2)}%</td>
+          <td class="mono" style="color:#F87171;">${r.necrPct.toFixed(2)}%</td>
+          <td class="mono" style="color:#FACC15;">${r.chlorPct.toFixed(2)}%</td>
+          <td class="mono">${r.healthyPct.toFixed(2)}%</td>
+          <td class="mono">${r.leafCm2.toFixed(2)}</td>
+          <td class="mono">${r.lesionCm2.toFixed(2)}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function onSliderChange() {
+      document.getElementById('lblHueHealthy').textContent = document.getElementById('rngHueHealthy').value + '°';
+      document.getElementById('lblHueChlor').textContent = document.getElementById('rngHueChlor').value + '°';
+      document.getElementById('lblNgrdi').textContent = (Number(document.getElementById('rngNgrdi').value) / 100).toFixed(2);
+      document.getElementById('lblSatMin').textContent = document.getElementById('rngSatMin').value + '%';
+
+      if (samples[selectedIndex]) {
+        analyzeSampleObject(samples[selectedIndex]);
+        renderSelectedSample();
+        renderSidebarAndTable();
+      }
+    }
+
+    function onMethodChange() {
+      const m = document.getElementById('selMethod').value;
+      if (m === 'hsv_rust') {
+        document.getElementById('rngHueHealthy').value = 64;
+        document.getElementById('rngHueChlor').value = 34;
+        document.getElementById('rngNgrdi').value = 0;
+      } else if (m === 'pliman_ngrdi') {
+        document.getElementById('rngHueHealthy').value = 58;
+        document.getElementById('rngHueChlor').value = 30;
+        document.getElementById('rngNgrdi').value = 2;
+      }
+      onSliderChange();
+    }
+
+    function reprocessAllSamples() {
+      samples.forEach(s => analyzeSampleObject(s));
+      renderSidebarAndTable();
+      renderSelectedSample();
+    }
+
+    function setDisplayMode(mode, btn) {
+      displayMode = mode;
+      document.querySelectorAll('.pill-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderSelectedSample();
+    }
+
+    function loadDemoBatch() {
+      samples = DEMO_SCENARIOS.map(sc => ({
+        name: sc.name,
+        block: sc.block,
+        trt: sc.trt,
+        plot: sc.plot,
+        stratum: sc.stratum,
+        isDemo: true,
+        imageSource: createDemoImageData(sc)
+      }));
+      selectedIndex = 2;
+      reprocessAllSamples();
+    }
+
+    function handleUserImageFiles(fileList) {
+      const imageFiles = Array.from(fileList).filter(f => f.type.startsWith('image/') || /\.(jpg|jpeg|png|webp|bmp)$/i.test(f.name));
+      if (imageFiles.length === 0) return;
+
+      const loadedSamples = [];
+      let loadedCount = 0;
+
+      imageFiles.forEach((file) => {
+        const img = new Image();
+        img.onload = () => {
+          const meta = parseFilenameMeta(file.name);
+          loadedSamples.push({
+            name: file.name,
+            block: meta.block,
+            trt: meta.trt,
+            plot: meta.plot,
+            stratum: meta.stratum,
+            isDemo: false,
+            imageSource: img
+          });
+          loadedCount++;
+          if (loadedCount === imageFiles.length) {
+            loadedSamples.sort((a, b) => a.name.localeCompare(b.name));
+            samples = loadedSamples;
+            selectedIndex = 0;
+            reprocessAllSamples();
+          }
+        };
+        img.src = URL.createObjectURL(file);
+      });
+    }
+
+    function handleCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const text = e.target.result;
+        const lines = text.split(/\r?\n/).filter(Boolean);
+        if (lines.length < 2) return;
+        const sep = lines[0].includes(';') ? ';' : ',';
+        const headers = lines[0].split(sep).map(h => h.trim().replace(/^"|"$/g, ''));
+        const idxFile = headers.findIndex(h => /Nome_Arquivo|file/i.test(h));
+        const idxBlock = headers.findIndex(h => /Bloco|block/i.test(h));
+        const idxTrt = headers.findIndex(h => /Tratamento_Desc|Tratamento/i.test(h));
+        const idxPlot = headers.findIndex(h => /Parcela|plot/i.test(h));
+        const idxStrat = headers.findIndex(h => /Caminho_Hierarquico|Estrato/i.test(h));
+
+        for (let i = 1; i < lines.length; i++) {
+          const cols = lines[i].split(sep).map(c => c.trim().replace(/^"|"$/g, ''));
+          const fname = cols[idxFile];
+          if (fname) {
+            metadataMap[fname] = {
+              block: cols[idxBlock] || '1',
+              trt: cols[idxTrt] || 'T1',
+              plot: cols[idxPlot] || '1',
+              stratum: cols[idxStrat] || 'Folha'
+            };
+          }
+        }
+        // Atualiza amostras já carregadas
+        samples.forEach(s => {
+          if (metadataMap[s.name]) {
+            Object.assign(s, metadataMap[s.name]);
+          }
+        });
+        renderSidebarAndTable();
+      };
+      reader.readAsText(file);
+    }
+
+    function exportResultsCsv() {
+      if (samples.length === 0) return;
+      const headers = [
+        'ID',
+        'Arquivo',
+        'Bloco',
+        'Tratamento',
+        'Parcela',
+        'Estrato',
+        'Severidade_Pct',
+        'Necrose_Pct',
+        'Clorose_Pct',
+        'Sadio_Pct',
+        'Area_Folha_cm2',
+        'Area_Lesao_cm2',
+        'Area_Folha_mm2',
+        'Area_Lesao_mm2'
+      ];
+      const rows = [headers.join(';')];
+      samples.forEach((s, idx) => {
+        const r = s.result;
+        rows.push([
+          idx + 1,
+          `"${s.name}"`,
+          s.block,
+          `"${s.trt}"`,
+          s.plot,
+          `"${s.stratum}"`,
+          r.sevPct.toFixed(2),
+          r.necrPct.toFixed(2),
+          r.chlorPct.toFixed(2),
+          r.healthyPct.toFixed(2),
+          r.leafCm2.toFixed(2),
+          r.lesionCm2.toFixed(2),
+          r.leafMm2,
+          r.lesionMm2
+        ].join(';'));
+      });
+
+      const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = `SevField_Severidade_Consolidada_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function downloadCurrentMaskPng() {
+      if (!samples[selectedIndex]) return;
+      const link = document.createElement('a');
+      link.download = `Mascara_${samples[selectedIndex].name}.png`;
+      link.href = canvasMask.toDataURL('image/png');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // Inicialização e Eventos Drag & Drop
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('inputPhotos').addEventListener('change', e => handleUserImageFiles(e.target.files));
+      document.getElementById('inputFolder').addEventListener('change', e => handleUserImageFiles(e.target.files));
+      document.getElementById('inputCsv').addEventListener('change', e => {
+        if (e.target.files[0]) handleCsvFile(e.target.files[0]);
+      });
+
+      const dz = document.getElementById('dropzone');
+      dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', e => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          const csvFile = Array.from(e.dataTransfer.files).find(f => f.name.endsWith('.csv'));
+          if (csvFile) handleCsvFile(csvFile);
+          handleUserImageFiles(e.dataTransfer.files);
+        }
+      });
+
+      loadDemoBatch();
+    });
+  </script>
+</body>
+
+</html>
